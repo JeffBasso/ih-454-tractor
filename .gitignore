@@ -1,0 +1,10 @@
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+*.raw
+# Never commit printer credentials or local MCP config
+.env
+claude_desktop_config.json
+# Service, parts and operator manuals are copyrighted; keep them out
+*Manual*.pdf

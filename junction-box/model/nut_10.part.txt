@@ -1,0 +1,13 @@
+partdown 3
+part "M5 nylon-insert lock nut" {
+  bought
+  // why: the nut sits under its flat washer, which sits this far off the face it is joined to
+  param gap = 0 in "Gap to the face"
+  designation "M5 nylon-insert lock nut, DIN 985, A2 stainless"
+  material "304 stainless"
+  color "#b9bcc0"
+  sketch hex_plan on xy { nut = polygon([[4.619 mm, 0.000 mm], [2.309 mm, 4.000 mm], [-2.309 mm, 4.000 mm], [-4.619 mm, 0.000 mm], [-2.309 mm, -4.000 mm], [2.309 mm, -4.000 mm]]) - circle(d: 5 mm) }
+  nut = extrude(hex_plan, 5 mm)
+  color nut.end "#3b5fa8"
+  frame seat = place(origin: [0, 0, -gap - 1 mm], z: [0, 0, -1], x: [1, 0, 0])
+}

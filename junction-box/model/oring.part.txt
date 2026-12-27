@@ -1,0 +1,13 @@
+partdown 3
+part "Hold-down O-ring" {
+  bought
+  designation "O-ring, 3.5 mm ID x 1.5 mm, Viton"
+  material "FKM rubber" (density: 1800 kg/m3)
+  color "#151515"
+  // Stretched onto the long screw's shank down in the shell's corner pocket, it keeps the screw from falling out when the lid comes off
+  // rough: drawn stretched to the screw's 4 mm, as a flat ring rather than a round section
+  param drop = 1 mm "Ring sits this far below the pocket's mouth"
+  sketch ring_plan on xy { ring = circle(d: 7 mm) - circle(d: 4 mm) }
+  ring = extrude(ring_plan, 1.5 mm, down: true)
+  frame seat = place(origin: [0, 0, drop], z: [0, 0, -1], x: [1, 0, 0])
+}

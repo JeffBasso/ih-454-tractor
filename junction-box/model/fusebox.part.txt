@@ -1,0 +1,37 @@
+partdown 3
+part "TrueMods 6 relay fuse box" {
+  bought
+  designation "TrueMods ACCEPSPWR0313"
+  mass 450 g
+  color "#1c1d20"
+  param box_len = 6.5 in "Base flange length"
+  param box_wid = 3.625 in "Base flange width"
+  param box_ht = 3.125 in "Height"
+  param bolt_x = 6 in "Bolt spacing, long way"
+  param bolt_y = 3.125 in "Bolt spacing, short way"
+  // rough: body and cover sizes estimated from the maker's diagram
+  let body_len = 5.4 in
+  let body_wid = 3.25 in
+
+  // Rubber gasket frame it seals on
+  sketch gasket_plan on xy { frame_ring = rect(box_len, box_wid, corner: 0.25 in) - rect(box_len - 0.9 in, box_wid - 0.9 in, corner: 0.15 in) }
+  gasket = extrude(gasket_plan, 0.12 in)
+  // Base with its corner bolt flange
+  sketch flange_plan on xy(0.12 in) { outline = rect(box_len, box_wid, corner: 0.25 in) }
+  flange = extrude(flange_plan, 0.2 in)
+  sketch base_plan on flange.end { outline = rect(body_len, body_wid, corner: 0.2 in) }
+  base = extrude(base_plan, box_ht * 0.45)
+  // Cover that clips over the relays and fuses
+  sketch cover_plan on base.end { outline = rect(body_len + 0.12 in, body_wid + 0.12 in, corner: 0.25 in) }
+  cover = extrude(cover_plan, box_ht - 0.32 in - box_ht * 0.45)
+  cover_top = fillet(edges(cover.end, cover.sides), 0.2 in)
+  // Latch clips on the long sides
+  sketch clip_plan on xy(box_ht * 0.32) { clips = repeat(rect(0.5 in, body_wid + 0.42 in), at: [[-1.6 in, 0], [1.6 in, 0]]) }
+  clips = extrude(clip_plan, 0.9 in)
+  // Surface-mount bolt holes through the flange corners, as measured
+  bolt_holes = hole(flange.end, at: mirrored([[bolt_x / 2, bolt_y / 2]], across: both), d: 0.22 in)
+
+  frame base_seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame bolt_tops = axis(bolt_holes, at: flange.end)
+  frame bolt_unders = axis(bolt_holes, at: gasket.start)
+}

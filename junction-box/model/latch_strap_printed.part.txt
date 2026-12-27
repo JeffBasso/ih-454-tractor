@@ -1,0 +1,25 @@
+partdown 3
+part "Latch strap, printed backup" {
+  // why: kept as a spare design in case the bought latches don't suit; it isn't used in the box now
+  // why: the person asked to keep the original strap shape so it can be printed later
+  material "TPU 95A" (density: 1210 kg/m3)
+  color "#1d1f22"
+  made by print(walls: 4, infill: 100)
+  warning "TPU stretches far less than rubber and slowly sags under a steady pull in summer heat, so it holds the door less firmly; print one and test its pull before relying on it"
+  // Drawn stretched to its latched length; relaxed it is 2 in from the pivot to the T-handle
+  param reach = 2.4 in "Pivot to T-handle, latched"
+  param relaxed = 2 in "Pivot to T-handle, relaxed"
+  // Round eye that wraps the 3/16 in rod in the lid's ears, so the strap hinges and flips up
+  sketch eye_plan on xz(-0.29 in) { eye = circle(d: 0.62 in) - circle(d: 0.19 in) }
+  eye = extrude(eye_plan, 0.58 in)
+  sketch strap_plan on xy(-0.1 in) { strap = rect(reach - 0.25 in, 0.6 in, center: [(reach + 0.25 in) / 2, 0]) }
+  strap = extrude(strap_plan, 0.2 in)
+  // T-handle bar across the strap's end
+  sketch bar_plan on xz(-0.9375 in) { bar = circle(d: 0.375 in, center: [reach, 0]) }
+  bar = extrude(bar_plan, 1.875 in)
+  // Grip tab beyond the bar, to pull it out
+  sketch tab_plan on xy(-0.12 in) { tab = rect(0.6 in, 0.85 in, center: [reach + 0.3 in, 0], corner: 0.15 in) }
+  tab = extrude(tab_plan, 0.24 in)
+  frame eye_seat = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame print_bed = place(strap.start, at: [0, 0])
+}

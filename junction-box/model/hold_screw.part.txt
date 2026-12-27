@@ -1,0 +1,15 @@
+partdown 3
+part "Hold-down screw" {
+  bought
+  designation "M4 x 90 mm socket head cap screw, stainless"
+  material "304 stainless"
+  color "#b9bcc0"
+  param length = 90 mm "Length"
+  // Head sits in the lid's counterbore; the shank runs down the front column into the base insert
+  sketch head_plan on xy { head = circle(d: 7 mm) }
+  head = extrude(head_plan, 4 mm)
+  socket = hole(head.end, at: [[0, 0]], d: 3.2 mm, depth: 2.5 mm)
+  sketch shank_plan on xy { shank = circle(d: 4 mm) }
+  shank = extrude(shank_plan, length, down: true)
+  frame head_seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

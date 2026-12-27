@@ -1,0 +1,752 @@
+{
+ "title": "Build it",
+ "about": "Print the box, fit the hardware and mount the fuse box",
+ "show": "build",
+ "format": "4.160",
+ "buy": [
+  {
+   "name": "{material} filament, gray",
+   "parts": [
+    "base.part",
+    "body.part",
+    "lid.part",
+    "tab_holder.part",
+    "door.part",
+    "comb.part",
+    "comb_side.part",
+    "comb_keeper.part",
+    "hinge_plate.part",
+    "spacer_sleeve.part"
+   ],
+   "note": "About {parts.mass as mass}, for: {parts}. ASA stands engine-bay heat and sun; PLA softens. The only spacer sleeves are four 8.5 mm ones under the tray bolts.",
+   "inputs": [
+    "material = ASA or PETG or ABS"
+   ]
+  },
+  {
+   "name": "{material} filament, black",
+   "parts": [
+    "tpu_bumper.part",
+    "door_pad.part"
+   ],
+   "note": "About {parts.mass as mass}, for: {parts}. Only for the bumpers and pads that take knocks; the seals stay silicone, because TPU takes a set under a constant squeeze.",
+   "inputs": [
+    "material = TPU 95A"
+   ]
+  },
+  {
+   "name": "3/16 in 316 stainless rod, 12 in",
+   "size": [
+    "12 in",
+    "0.1875 in",
+    "0.1875 in"
+   ],
+   "color": "#b9bcc0",
+   "holdable": [
+    "1 in",
+    "0 in"
+   ],
+   "kerf": "0.06 in",
+   "pieces": [
+    "pin.part"
+   ],
+   "note": "One stock for all four rods: the two hinge rods and the two latch pivots. About 25 in in all, so three 12 in lengths. Cut with a hacksaw or abrasive disc."
+  },
+  {
+   "name": "1/16 in (1.6 mm) silicone rubber sheet, about 50A",
+   "note": "For the three comb gaskets, cut on your laser from Build it's laser file. Laser only silicone here: neoprene, vinyl and PVC give off corrosive fumes that harm you and the machine.",
+   "count": 1
+  },
+  {
+   "name": "3 mm EPDM or silicone O-ring cord, solid",
+   "note": "About 28 in for the door groove and 27 in for the base groove; buy 1.5 m",
+   "count": 1
+  },
+  {
+   "name": "Blue Sea 9217 jumpers, for 30 A terminal blocks",
+   "note": "To tie neighbouring terminals together, for grounds or a shared feed; 2 packs",
+   "count": 2
+  },
+  {
+   "name": "Silicone bands",
+   "note": "Across each row of spare fuses",
+   "count": 2
+  },
+  {
+   "name": "ATO/ATC blade fuses, assorted",
+   "note": "Up to 36 spares fit the door rack"
+  },
+  {
+   "name": "Cyanoacrylate glue",
+   "note": "Only for joining the O-ring cord ends"
+  }
+ ],
+ "tools": [
+  "Soldering iron with a heat-set insert tip",
+  "Hex keys: 2.5 mm (M4 button heads) and 3 mm (M5 button heads and the long M4 cap screws; a long one for the hold-downs)",
+  "8 mm wrench for the M5 lock nuts",
+  "Hacksaw and file (rods, and 2 mm off two M5 screws)",
+  "Drill with 17/64 in and 1/4 in bits",
+  "Bench vise or a clamp",
+  "Small hammer",
+  "Laser cutter (for the gaskets)"
+ ],
+ "inputs": [
+  "10 in <= body.length <= 12 in",
+  "4 in <= body.depth <= 5 in",
+  "2.75 in <= body.height <= 3.25 in"
+ ],
+ "before": [
+  {
+   "title": "Check the fuse box against the lid",
+   "note": "Before printing, check the fuse box's four corner bolt holes against the lid's: {lid.slot_pitch as length} by {lid.slot_y as length}, centre to centre.\nMeasure the inner opening of its rubber gasket frame; the lid's wire opening is {lid.cut_len as length} by {lid.cut_wid as length} and should match it.\nIf either is off, change the lid's sizes first."
+  },
+  {
+   "title": "Print the door standing on its end",
+   "note": "Print the door upright on one narrow end, as Build it lays it out, with a brim.\nThat way the strap's pull on the catches runs along the layers; printed face-down they would peel off.\nThe base, shell, lid and combs print flat as laid out."
+  },
+  {
+   "title": "Check the latches against the catch",
+   "note": "The latch's stem and collar weren't dimensioned on its drawing, so they're estimated: stem about 0.48 in across, collar about 0.6 in across and 0.3 in long, its pin-side face about 0.94 in from the pin.\nWhen the latches arrive, measure them. The catch's slot is {door.slot_w as length} wide for the stem and its cup {door.cup_d as length} across for the collar; the collar has to be wider than the slot or it will pull through.\nThe catch's depth out from the door, {door.catch_t as length}, sets how far the strap stretches: about 10% as drawn, just enough to keep it from shaking off. Change that one size to suit the real latch before printing the door.\nJust under the grip, each catch steps in to a {door.head_w as length} head, so there's open room behind the pull tab's two wings for a gloved finger."
+  }
+ ],
+ "steps": [
+  {
+   "title": "Press in the base inserts",
+   "note": "Press an M4 insert into each hole near the base's front corners, flush with the top.\nPress an M4 insert into each of the four holes beside the outer hinge knuckles, for the rod caps.",
+   "moves": [
+    {
+     "on": "base",
+     "up": "+z"
+    },
+    {
+     "add": "base_inserts",
+     "on": "base",
+     "from": "+z",
+     "by": "press",
+     "with": "soldering_iron"
+    },
+    {
+     "add": [
+      "plate_insert_back_right",
+      "plate_insert_front_right"
+     ],
+     "on": "base",
+     "from": "+x",
+     "by": "press",
+     "with": "soldering_iron"
+    },
+    {
+     "add": [
+      "plate_insert_back_left",
+      "plate_insert_front_left"
+     ],
+     "on": "base",
+     "from": "-x",
+     "by": "press",
+     "with": "soldering_iron"
+    }
+   ]
+  },
+  {
+   "title": "Mount the fuse box on the lid",
+   "note": "Seat the fuse box's gasket on the flat middle of the lid's raised riser and feed its wires down through the opening.\nBolt each corner with an M5 × 25 mm button-head screw: washer on top; under the lid, a washer and lock nut, so the bolt ends about flush with the nut.\nTighten evenly so the gasket squeezes all round.\nLand the main feed on the fuse box, never on a strip terminal.\nDo this on the bench, before the lid goes on.\nAlso roll an M4 O-ring into the pocket under each front corner of the lid for the hold-down screws.\nPress the vapour tab holder's two pegs into the holes under the lid's front edge, open end toward the front; a drop of glue in each hole keeps it there for good.",
+   "moves": [
+    {
+     "add": "fusebox",
+     "on": "lid",
+     "from": "+z"
+    },
+    {
+     "add": "fuse_top_washers",
+     "on": "fusebox",
+     "from": "+z"
+    },
+    {
+     "add": "fuse_bolts",
+     "on": "fuse_top_washers",
+     "from": "+z",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "fuse_under_washers",
+     "on": "lid",
+     "from": "-z"
+    },
+    {
+     "add": "fuse_nuts",
+     "on": "fuse_under_washers",
+     "from": "-z",
+     "by": "screw",
+     "with": "wrench"
+    },
+    {
+     "add": "hold_orings",
+     "on": "lid",
+     "from": "-y"
+    },
+    {
+     "add": "tab_holder",
+     "on": "lid",
+     "from": "-z",
+     "by": "press",
+     "with": "hand"
+    }
+   ]
+  },
+  {
+   "title": "Bolt the base to the tray",
+   "note": "Drill the battery tray with a 17/64 in bit through the base's four holes.\nBolt it down with M5 × 35 mm button-head screws, heads in the counterbores. The short collar under each hole drops into the tray's hole and centres the thinner bolt.\nUnder the tray: an 8.5 mm printed sleeve, then a washer and lock nut, so the bolt ends about flush with the nut.\nThe collars and sleeves assume a tray about 1/8 in thick; if yours is thicker, sand the collar shorter than the tray and print shorter sleeves.\nKeep the centre drain hole clear of the tray so water can run out.",
+   "moves": [
+    {
+     "add": "tray_bolts",
+     "on": "base",
+     "from": "+z",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "tray_sleeves",
+     "on": "tray_bolts",
+     "from": "-z"
+    },
+    {
+     "add": "tray_washers",
+     "on": "tray_sleeves",
+     "from": "-z"
+    },
+    {
+     "add": "tray_nuts",
+     "on": "tray_washers",
+     "from": "-z",
+     "by": "screw",
+     "with": "wrench"
+    }
+   ]
+  },
+  {
+   "title": "Seat the base seal",
+   "note": "Press the O-ring cord into the groove on the base's top: along the back and both ends, stopping under the front columns.\nCut it to length; a dab of cyanoacrylate glue joins the ends."
+  },
+  {
+   "title": "Cut the hinge rods",
+   "note": "Cut two pieces of 3/16 in stainless rod to {pin.length as length}; all four rods in the box are this one size.\nFile the ends smooth and slightly rounded."
+  },
+  {
+   "title": "Hinge the shell to the base",
+   "note": "Line up the shell's two back knuckles between the base's three.\nPush a rod through until it sits just inside both outer knuckle ends.",
+   "moves": [
+    {
+     "add": "body",
+     "on": "base",
+     "from": "+z"
+    },
+    {
+     "add": "back_pin",
+     "on": "base",
+     "from": "-x",
+     "by": "press",
+     "with": "hand"
+    }
+   ]
+  },
+  {
+   "title": "Cap the back hinge rod",
+   "note": "Screw a round cap plate over each end of the back rod with an M4 × 12 mm button-head screw.\nThe caps stop the rod walking out; their holes go right through, so a stripped insert can be drilled out and bolted.",
+   "moves": [
+    {
+     "add": [
+      "plate_back_right",
+      "plate_back_left"
+     ],
+     "on": "base",
+     "from": "+z"
+    },
+    {
+     "add": "plate_screw_back_right",
+     "on": "plate_back_right",
+     "from": "+x",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "plate_screw_back_left",
+     "on": "plate_back_left",
+     "from": "-x",
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Push in the tip-back bumpers",
+   "note": "Push a TPU bumper into each hole near the back wall's top corners until its barb clicks through.\nThey land first when the box is tipped back.",
+   "moves": [
+    {
+     "add": [
+      "bumper_right",
+      "bumper_left"
+     ],
+     "on": "body",
+     "from": "+y",
+     "by": "press",
+     "with": "hand"
+    }
+   ]
+  },
+  {
+   "title": "Press in the shell inserts",
+   "note": "Press M4 inserts into the two back corner bosses, the two comb pillars beside the back slot, and the pillar in front of each end-wall slot.",
+   "moves": [
+    {
+     "add": [
+      "lid_inserts",
+      "comb_inserts",
+      "side_insert_right",
+      "side_insert_left"
+     ],
+     "on": "body",
+     "from": "+z",
+     "by": "press",
+     "with": "soldering_iron"
+    }
+   ]
+  },
+  {
+   "title": "Screw on the terminal strips",
+   "note": "Do this before the back comb and lid go on, reaching in from the open top behind the rail.\nAt each strip's inner end, push an M5 × 25 mm button-head screw through the strip and the rail; behind the rail, fit a washer and a lock nut.\nAt its outer end, take another M5 × 25 mm screw, cut 2 mm off and file the end, so the lock nut can start on it beside the column; push it through from behind the rail, head in its recess, and run a washer and lock nut onto it with an 8 mm wrench from the side, past the column.\nSnug only: the strips crack if overtightened.",
+   "moves": [
+    {
+     "add": "strip_left",
+     "on": "body",
+     "from": "+z"
+    },
+    {
+     "add": "strip_screw_left",
+     "on": "strip_left",
+     "from": "-y",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "strip_back_washer_left",
+     "on": "strip_screw_left",
+     "from": "+z",
+     "slide": [
+      0,
+      "25 mm",
+      0
+     ]
+    },
+    {
+     "add": "strip_back_nut_left",
+     "on": "strip_back_washer_left",
+     "from": "+z",
+     "by": "screw",
+     "with": "wrench",
+     "slide": [
+      0,
+      "25 mm",
+      0
+     ]
+    },
+    {
+     "add": "strip_bolt_left",
+     "on": "body",
+     "from": "+z",
+     "slide": [
+      0,
+      "30 mm",
+      0
+     ]
+    },
+    {
+     "add": "strip_washer_left",
+     "on": "strip_left",
+     "from": "+z",
+     "slide": [
+      0,
+      "-9 mm",
+      0
+     ]
+    },
+    {
+     "add": "strip_nut_left",
+     "on": "strip_washer_left",
+     "from": "+z",
+     "slide": [
+      0,
+      "-9 mm",
+      0
+     ],
+     "by": "screw",
+     "with": "wrench"
+    },
+    {
+     "add": "strip_right",
+     "on": "body",
+     "from": "+z"
+    },
+    {
+     "add": "strip_screw_right",
+     "on": "strip_right",
+     "from": "-y",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "strip_back_washer_right",
+     "on": "strip_screw_right",
+     "from": "+z",
+     "slide": [
+      0,
+      "25 mm",
+      0
+     ]
+    },
+    {
+     "add": "strip_back_nut_right",
+     "on": "strip_back_washer_right",
+     "from": "+z",
+     "by": "screw",
+     "with": "wrench",
+     "slide": [
+      0,
+      "25 mm",
+      0
+     ]
+    },
+    {
+     "add": "strip_bolt_right",
+     "on": "body",
+     "from": "+z",
+     "slide": [
+      0,
+      "30 mm",
+      0
+     ]
+    },
+    {
+     "add": "strip_washer_right",
+     "on": "strip_right",
+     "from": "+z",
+     "slide": [
+      0,
+      "-9 mm",
+      0
+     ]
+    },
+    {
+     "add": "strip_nut_right",
+     "on": "strip_washer_right",
+     "from": "+z",
+     "slide": [
+      0,
+      "-9 mm",
+      0
+     ],
+     "by": "screw",
+     "with": "wrench"
+    }
+   ]
+  },
+  {
+   "title": "Fit the gaskets into the combs",
+   "note": "Laser the three gaskets from the silicone sheet.\nOn the bench, slide each into its comb's thin pocket, slits lined up with the finger gaps, and press its front strip over the small pegs on the jaw wing.\nNo glue: the pegs hold it in line as the comb drops in, then seat in dimples in the wall.",
+   "moves": [
+    {
+     "add": "gasket_back",
+     "on": "comb",
+     "from": "+z"
+    },
+    {
+     "add": "gasket_right",
+     "on": "comb_right",
+     "from": "+z"
+    },
+    {
+     "add": "gasket_left",
+     "on": "comb_left",
+     "from": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Lay in wires and fit the back comb",
+   "note": "Lay the wires in the back slot under the gap that fits them: up to three 14 AWG in each small gap, two 10 or 8 AWG in each medium one, a small bundle in the centre.\nWith its gasket hung on its pegs, drop the comb straight down over them, flanges outside the wall, fingers seating in the sill groove.\nTwo M4 × 12 mm button-head screws only stop it lifting.\nOutside, leave each tractor wire a loop near the hinge so the box can tip back.",
+   "moves": [
+    {
+     "add": "comb",
+     "on": "body",
+     "from": "+z"
+    },
+    {
+     "add": [
+      "comb_screw_a",
+      "comb_screw_b"
+     ],
+     "on": "comb",
+     "from": "+z",
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Fit the side combs",
+   "note": "Slide each side comb down into the front of its end-wall slot, fingers pointing back.\nScrew it to the pillar in front with one M4 × 12 mm button-head screw.\nFit both, even where no wires enter, so that end stays closed.",
+   "moves": [
+    {
+     "add": "comb_right",
+     "on": "body",
+     "from": "+z"
+    },
+    {
+     "add": "side_screw_right",
+     "on": "comb_right",
+     "from": "+z",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "comb_left",
+     "on": "body",
+     "from": "+z"
+    },
+    {
+     "add": "side_screw_left",
+     "on": "comb_left",
+     "from": "+z",
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Feed side wires and drop in keepers",
+   "note": "Drop each wire down the channel behind the comb and slide it forward into its gap through the gasket slit, one level at a time.\nDrop the keeper into the channel, groove over the finger tips, gasket's back flap into its pocket.\nNo screw: the lid sits on its top and holds it. To add a wire later, take the lid off and lift the keeper out.",
+   "moves": [
+    {
+     "add": [
+      "keeper_right",
+      "keeper_left"
+     ],
+     "on": "body",
+     "from": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Screw the lid down",
+   "note": "Set the lid, with its fuse box, on the rim; it holds the keepers down.\nFit an M4 × 12 mm button-head screw in each back corner.\nPush each M4 × 90 mm cap screw down a front corner, through its O-ring, and thread it into the base insert.\nTighten evenly until the base seal is squeezed. To tip the box back, back both out until they stop at their O-rings.",
+   "moves": [
+    {
+     "add": "lid",
+     "on": "body",
+     "from": "+z"
+    },
+    {
+     "add": [
+      "lid_screw_right",
+      "lid_screw_left"
+     ],
+     "on": "lid",
+     "from": "+z",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": [
+      "hold_right",
+      "hold_left"
+     ],
+     "on": "lid",
+     "from": "+z",
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Fit the latch cap inserts and ream the pivot bores",
+   "note": "Press an M4 insert into the hole in each outer latch ear's cap socket, just behind the rod.\nRun a 3/16 in reamer or drill through each ear's pivot bore by hand, from the outer ear, so the 3/16 in rod turns freely; no sleeves, the rod runs in the plastic.",
+   "moves": [
+    {
+     "add": "cap_insert_right",
+     "on": "lid",
+     "from": "+x",
+     "by": "press",
+     "with": "soldering_iron"
+    },
+    {
+     "add": "cap_insert_left",
+     "on": "lid",
+     "from": "-x",
+     "by": "press",
+     "with": "soldering_iron"
+    }
+   ]
+  },
+  {
+   "title": "Seat the door seal",
+   "note": "Press the O-ring cord into the groove on the door's inside face, all the way round.\nButt the ends together at a bottom corner with a dab of glue.",
+   "moves": [
+    {
+     "on": "door",
+     "up": "-y"
+    }
+   ]
+  },
+  {
+   "title": "Fit the door bumper pads",
+   "note": "Press a TPU pad onto the flat top of each catch ramp, pegs into the holes.\nThe open door lies on these on the tray.",
+   "moves": [
+    {
+     "add": [
+      "pad_right",
+      "pad_left"
+     ],
+     "on": "door",
+     "from": "-y",
+     "by": "press",
+     "with": "hand"
+    }
+   ]
+  },
+  {
+   "title": "Slide in the vapour tabs",
+   "note": "Use Zerust-type adhesive vapor tab(s), 3/4 in square; peel and stick, or just slide in; replace about yearly.\nWith the door down, reach in under the header across the top of the opening: the holder's two pockets open toward you. Slide one tab flat into each until it stops; the grille under them lets the vapour into the box.\nWhen the door closes, its inner lip sits right in front of the pockets, inside the seal, so the tabs can't come out even without their adhesive.",
+   "moves": [
+    {
+     "add": [
+      "tab_a",
+      "tab_b"
+     ],
+     "on": "tab_holder",
+     "from": "-y"
+    }
+   ]
+  },
+  {
+   "title": "Hang the door",
+   "note": "Line up the door's knuckles between the base's three front knuckles.\nPush the second rod through, then cap both ends with M4 × 12 mm button-head screws as at the back.",
+   "moves": [
+    {
+     "add": "door",
+     "on": "base",
+     "from": "-y"
+    },
+    {
+     "add": "pin",
+     "on": "base",
+     "from": "-x",
+     "by": "press",
+     "with": "hand"
+    },
+    {
+     "add": [
+      "plate_front_right",
+      "plate_front_left"
+     ],
+     "on": "base",
+     "from": "-y"
+    },
+    {
+     "add": "plate_screw_front_right",
+     "on": "plate_front_right",
+     "from": "+x",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "plate_screw_front_left",
+     "on": "plate_front_left",
+     "from": "-x",
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Pin on the latch straps",
+   "note": "Take each rubber T-handle latch off its steel bracket; drill out its rivet if needed. Keep only the rubber strap.\nIf its loop's hole is smaller than 3/16 in, drill it out to 3/16 in. Check the loop slides between the ears; they're 0.85 in apart.\nCut two pieces of 3/16 in stainless rod to {strap_pin_right.length as length}.\nHold the strap's loop between the ears and push the rod in from outside, through both ears, until it stops.\nDrop the cap plate into its matching socket in the outer ear, over the rod's end, and screw it down with an M4 × 12 mm button-head screw; it sits flush and can't turn.",
+   "moves": [
+    {
+     "add": "strap_right",
+     "on": "lid",
+     "from": "-y",
+     "slide": [
+      0,
+      0,
+      "20 mm"
+     ]
+    },
+    {
+     "add": "strap_pin_right",
+     "on": "lid",
+     "from": "+x",
+     "by": "press",
+     "with": "hand"
+    },
+    {
+     "add": "cap_right",
+     "on": "lid",
+     "from": "+x"
+    },
+    {
+     "add": "cap_screw_right",
+     "on": "cap_right",
+     "from": "+x",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "strap_left",
+     "on": "lid",
+     "from": "-y",
+     "slide": [
+      0,
+      0,
+      "20 mm"
+     ]
+    },
+    {
+     "add": "strap_pin_left",
+     "on": "lid",
+     "from": "-x",
+     "by": "press",
+     "with": "hand"
+    },
+    {
+     "add": "cap_left",
+     "on": "lid",
+     "from": "-x"
+    },
+    {
+     "add": "cap_screw_left",
+     "on": "cap_left",
+     "from": "-x",
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Load the spare fuses",
+   "note": "Press fuses blades-first into the door rack.\nStretch a silicone band along each row's groove.\nTo latch, close the door, pull each strap forward by its grip, drop its stem down the catch's slot and let the collar settle into the round cup on the catch's face. The grip only pulls; the collar holds it shut."
+  }
+ ],
+ "flexible": [
+  "gasket_back",
+  "gasket_right",
+  "gasket_left",
+  "strap_right",
+  "strap_left",
+  "bumper_right",
+  "bumper_left"
+ ],
+ "made": {
+  "pin.part": "saw"
+ }
+}

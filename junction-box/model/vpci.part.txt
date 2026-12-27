@@ -1,0 +1,11 @@
+partdown 3
+part "Vapour corrosion inhibitor tab" {
+  bought
+  // why: the person chose small adhesive vapour tabs that slide into a holder just inside the top of the door opening; two side by side
+  designation "Zerust-type adhesive vapor tab, 3/4 in square; peel and stick, or just slide in; replace about yearly"
+  material "Polyethylene foam" (density: 100 kg/m3)
+  color "#c9b98a"
+  sketch tab_plan on xy { tab = rect(0.75 in, 0.75 in, center: [0, 0], corner: 0.03 in) }
+  tab = extrude(tab_plan, 1.5 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

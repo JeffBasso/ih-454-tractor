@@ -1,0 +1,39 @@
+partdown 3
+part "Latch strap" {
+  bought
+  // rough: shaped from the bought rubber T-handle draw latch's drawing, scaled from its 1.52 in grip: a rubber loop round the pin, a round stem about 0.48 in across, a collar about 0.6 in across and 0.3 in long whose pin-side face is 0.94 in from the pin, then a short neck and the rounded-triangle grip; check these on the real latch
+  designation "Rubber T-handle draw latch, 1.52 in grip, 2.59 in overall with its bracket; only the rubber strap is used"
+  material "EPDM rubber" (density: 1150 kg/m3)
+  color "#1d1f22"
+  // Drawn stretched to its latched length. Lengths run from the pin to the collar's pin-side face, the face that bears in the door catch's cup
+  param reach = 1.034 in "Pin to collar, latched"
+  param relaxed = 0.94 in "Pin to collar, relaxed"
+  param stem_d = 0.48 in "Stem diameter"
+  param collar_d = 0.6 in "Collar diameter"
+  param collar_len = 0.3 in "Collar length"
+  param grip_w = 1.52 in "Grip width"
+  param grip_len = 0.6 in "Grip length"
+  param grip_t = 0.4 in "Grip thickness"
+  let neck_end = reach + collar_len + 0.27 in
+  // Rubber loop round the pin, where the steel bracket used to hold it
+  sketch loop_plan on xz(-0.385 in) { loop = circle(d: 0.7 in) - circle(d: 0.19 in) }
+  loop = extrude(loop_plan, 0.77 in)
+  loop_soft = fillet(edges(loop.start + loop.end, loop.sides), 0.04 in)
+  // Round stem from the loop to the collar: this is what stretches
+  sketch stem_plan on yz(0.28 in) { stem = circle(d: stem_d) }
+  stem = extrude(stem_plan, reach - 0.28 in)
+  // Collar: its pin-side face nests in the catch's cup and holds the latch shut
+  sketch collar_plan on yz(reach) { collar = circle(d: collar_d) }
+  collar = extrude(collar_plan, collar_len)
+  collar_soft = fillet(edges(collar.start + collar.end, collar.sides), 0.03 in)
+  // Short neck out to the grip
+  sketch neck_plan on yz(reach + collar_len) { neck = circle(d: stem_d) }
+  neck = extrude(neck_plan, 0.32 in)
+  // Rounded-triangle grip, only a pull tab: wide at the far end, narrowing to the neck
+  sketch grip_plan on xy(-grip_t / 2) {
+    grip = polygon([[neck_end, -stem_d / 2], [neck_end + grip_len - 0.1 in, -grip_w / 2], [neck_end + grip_len, -grip_w / 2 + 0.12 in], [neck_end + grip_len, grip_w / 2 - 0.12 in], [neck_end + grip_len - 0.1 in, grip_w / 2], [neck_end, stem_d / 2]])
+  }
+  grip = extrude(grip_plan, grip_t)
+  grip_soft = fillet(edges(grip.start + grip.end, grip.sides), 0.05 in)
+  frame eye_seat = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+}

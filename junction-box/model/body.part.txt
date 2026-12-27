@@ -1,0 +1,182 @@
+partdown 3
+part "Junction box body" {
+  material "ASA" (density: 1070 kg/m3)
+  color "#3a3e43"
+  made by print(walls: 4, infill: 30)
+  or made by print(process: "SLS"), material "PA12"
+
+  param length = 11.5 in in 8..12 in "Length"
+  param depth = 4.3 in in 4..5 in "Depth"
+  param height = 3 in in 2.5..3.5 in "Height"
+  param wall = 0.14 in in 0.1..0.25 in "Wall thickness"
+  // why: the shell has no floor of its own; the fixed base is the floor, so the strips are open from below when it tips back
+  param ledge_t = 0.16 in in 0.08..0.2 in "Bottom ledge thickness"
+  param ledge_w = 0.3 in in 0.2..0.45 in "Bottom ledge width inside the walls"
+  // rough: Blue Sea 2508 hole centres estimated from its 5.5 in length; check the real strip
+  param strip_ctrs = 128.6 mm "Terminal strip mounting centres"
+  param strip_gap = 0.1 in in 0.05..0.5 in "Gap between the two strips"
+  // why: all four rods are one size, 3/16 in, so the person buys a single stock; the base holds them snug
+  param pin_d = 0.1925 in "Hinge pin hole"
+  let yh = -depth / 2 - 0.18 in
+  let zh = 0.18 in
+  let sx = 2.75 in + strip_gap / 2
+  // Back hinge axis, between the enclosure and its base
+  let yb = depth / 2 + 0.2 in
+
+  // Outer block of the box
+  sketch block_plan on xy { outline = rect(length, depth, corner: 0.18 in) }
+  block = extrude(block_plan, height)
+
+  // why: the front is open; the hinged door closes it, so the cavity runs out through the front
+  sketch cavity_plan on block.top { pocket = rect(length - 2 * wall, depth - wall + 0.5 in, center: [0, (-wall - 0.5 in) / 2]) }
+  cavity = cut(cavity_plan)
+
+  // Header across the top front: the door's O-ring cord presses on it, its sides and bottom land on the end walls and the base's front face
+  // why: the person wants nothing across the bottom of the opening, so the strips are wide open when the box tips back
+  sketch header_plan on xy(height - 0.18 in) { header = rect(length - 2 * wall, wall, center: [0, -depth / 2 + wall / 2]) }
+  header = extrude(header_plan, 0.18 in)
+
+  // Narrow ledge along the inside bottom of the back and ends: the shell seats on the base's O-ring cord here
+  // why: the person wants nothing at all across the front opening, so the ledge is a U with no front leg; it stops at the front columns
+  sketch ledge_plan on xy {
+    ledge = rect(length - 2 * wall + 0.02 in, depth - 2 * wall + 0.02 in) - rect(length - 2 * wall - 2 * ledge_w, depth - 2 * wall - 2 * ledge_w) - rect(length - 2 * wall - 0.8 in, wall + ledge_w + 0.1 in, center: [0, -depth / 2 + (wall + ledge_w + 0.1 in) / 2 - 0.05 in])
+  }
+  ledge = extrude(ledge_plan, ledge_t)
+
+  // why: the lid screws into short corner bosses at the back, so the strips can slide in beneath them through the door
+  sketch boss_corner_plan on xy(height - 0.9 in) {
+    corner_bosses = repeat(rect(0.4 in, 0.4 in), at: mirrored([[length / 2 - wall - 0.2 in, depth / 2 - wall - 0.2 in]], across: y))
+  }
+  corner_bosses = extrude(boss_corner_plan, 0.9 in)
+  lid_inserts = hole(block.top, at: mirrored([[length / 2 - wall - 0.2 in, depth / 2 - wall - 0.2 in]], across: y), d: 5.6 mm, depth: 0.4 in)
+
+  // Front columns, full height: the long hold-down screws run down them from the top of the lid into the base
+  // why: the person wants the enclosure screwed straight down into a threaded base, field-serviceable from the top
+  sketch column_plan on xy {
+    columns = repeat(rect(0.4 in, 0.4 in), at: mirrored([[length / 2 - wall - 0.2 in, -depth / 2 + 0.45 in]], across: y))
+  }
+  columns = extrude(column_plan, height)
+  hold_bores = hole(block.top, at: mirrored([[length / 2 - wall - 0.2 in, -depth / 2 + 0.45 in]], across: y), d: 4.6 mm)
+  // Pocket for the O-ring that keeps each long screw captive when it's backed out
+  oring_pockets = hole(block.top, at: mirrored([[length / 2 - wall - 0.2 in, -depth / 2 + 0.45 in]], across: y), d: 8 mm, depth: 2.5 mm)
+
+  // Center rail the two Blue Sea 2508 strips bolt to, end to end, facing the door
+  // why: the person asked for the strips moved forward onto a raised rail in the middle, so field wires from the back comb come over the top and jumper loops come up from underneath (or the other way round)
+  param rail_y = 0.45 in in 0.2..1 in "Rail front face, ahead of center"
+  param rail_t = 0.3 in in 0.25..0.5 in "Rail thickness"
+  // why: raised from 0.7 in so the corrosion inhibitor emitter on the floor fits under the rail
+  param rail_bottom = 0.85 in in 0.5..1.2 in "Rail bottom above the tray"
+  param rail_h = 1.5 in in 1.35..1.9 in "Rail height"
+  sketch rail_plan on xz(rail_y - rail_t) { rail_face = rect(length - wall, rail_h, center: [0, rail_bottom + rail_h / 2]) }
+  rail = extrude(rail_plan, rail_t)
+  // why: wires bend over and under the rail, so its long edges are rounded to keep vibration from chafing the insulation
+  rail_round = fillet(edges(rail.side(top) + rail.side(bottom), rail.start + rail.end), 0.08 in)
+  let strip_z = rail_bottom + rail_h / 2
+  // Inner strip fixings bolt straight through the rail to a lock nut behind it
+  // why: the person wants one M5 x 35 bolt everywhere a joint is bolted through, in place of inserts
+  sketch insert_plan on xz(rail_y) {
+    inserts = repeat(circle(d: 5.5 mm), at: [[sx - strip_ctrs / 2, strip_z], [-sx + strip_ctrs / 2, strip_z]])
+  }
+  strip_inserts = cut(insert_plan, depth: rail_t)
+  // The two outer fixings sit right behind the front columns and hold-down screws, where no screw can go in from the front: there an M5 screw goes in from behind the rail, through the strip, to a lock nut on the strip's face
+  // why: an 8 mm wrench reaches that nut from the side, past the column
+  sketch outer_clear_plan on xz(rail_y) { outer_clear = repeat(circle(d: 5.5 mm), at: [[sx + strip_ctrs / 2, strip_z], [-sx - strip_ctrs / 2, strip_z]]) }
+  outer_clear = cut(outer_clear_plan, depth: rail_t)
+  // why: the screw head sits down in a 3 mm recess in the rail's back, clear of the side comb's jaw wing
+  sketch outer_head_plan on xz(rail_y) { outer_heads = repeat(circle(d: 10.5 mm), at: [[sx + strip_ctrs / 2, strip_z], [-sx - strip_ctrs / 2, strip_z]]) }
+  outer_heads = cut(outer_head_plan, depth: 3 mm, from: rail_t - 3 mm)
+
+  // Open wire slot in the back wall: wires lay in from above, then the finger comb drops in and clamps them
+  param slot_w = 3.2 in in 2..4 in "Wire slot width"
+  param sill_z = 1.8 in in 1.3..2.2 in "Wire slot sill height"
+  sketch wire_slot_plan on block.back { wire_slot = rect(slot_w + 0.02 in, height - sill_z + 0.2 in, center: [0, sill_z + (height - sill_z + 0.2 in) / 2]) }
+  wire_slot = cut(wire_slot_plan, depth: wall + 0.02 in)
+  // why: the sill's top is taken by the comb's finger-tip groove below, and the comb's sloped drip lip is what the wires lie on, so the sill itself needs no round
+
+  // Lower jaw under the back slot, with a groove the comb's finger tips drop into
+  // why: the person worried the fingers would snap off; with their tips in this groove each finger is held at both ends
+  sketch back_jaw_plan on xy(sill_z - 0.3 in) { back_jaw = rect(slot_w, 0.22 in, center: [0, depth / 2 - wall - 0.1 in]) }
+  back_jaw = extrude(back_jaw_plan, 0.3 in)
+  sketch tip_groove_plan on xy(sill_z) { tip_groove = rect(slot_w + 0.02 in, 0.32 in, center: [0, depth / 2 - 0.155 in]) }
+  tip_groove = cut(tip_groove_plan, depth: 0.09 in)
+
+  // Pillars beside the slot that the comb screws down into (M4 heat-set inserts)
+  sketch comb_pillar_plan on xy(height - 1.0 in) {
+    comb_pillars = repeat(rect(0.4 in, 0.6 in), at: mirrored([[slot_w / 2 + 0.35 in, depth / 2 - wall - 0.28 in]], across: y))
+  }
+  comb_pillars = extrude(comb_pillar_plan, 0.75 in)
+  comb_inserts = hole(block.top, at: mirrored([[slot_w / 2 + 0.35 in, depth / 2 - 0.5 in]], across: y), d: 5.6 mm, depth: 0.65 in)
+
+  // Side wire slots near the back of each end wall: a comb with fingers running front to back, open toward the back
+  // why: the person wants the side fingers sideways, open at the back, so each wire level can be fanned out on its own
+  param side_w = 1.15 in in 0.9..1.6 in "Side comb width"
+  // why: the person wants a wider keeper that lifts out alone so wires can be fed in from behind
+  param side_gap = 0.5 in in 0.15..0.6 in "Wire drop channel behind the side comb"
+  param side_sill = 0.9 in in 0.6..1.5 in "Side wire slot sill height"
+  param side_y = 0.55 in in 0.5..0.6 in "Side comb centre, behind middle"
+  let side_back = side_y + side_w / 2 + side_gap
+  sketch side_slot_plan on block.top {
+    side_slots = repeat(rect(wall + 0.1 in, side_w + side_gap), at: mirrored([[length / 2 - wall / 2, side_y + side_gap / 2]], across: y))
+  }
+  side_slot = cut(side_slot_plan, depth: height - side_sill)
+  // why: the wires rest on these sills and slide down the channel, so the edges are rounded against chafing
+  side_sill_round = fillet(edges(side_slot.floor, block.sides + cavity.walls), 0.05 in)
+
+  // One short pillar in front of each side slot holds the comb (M4 heat-set insert); its underside tapers into the wall like a teepee
+  // why: the keeper behind the comb no longer needs its own pillar: the lid sits right on its top and holds it down
+  let sp_y = side_y - side_w / 2 - 0.275 in
+  sketch side_pillar_plan on xz(-sp_y) {
+    side_pillar = polygon([[length / 2 - 0.72 in, height - 0.25 in], [length / 2 - 0.1 in, height - 0.25 in], [length / 2 - 0.1 in, height - 1.15 in], [length / 2 - 0.72 in, height - 0.6 in]])
+  }
+  side_pillars = extrude(side_pillar_plan, 0.3 in, both: true)
+  side_pillars_left = mirror(side_pillars, across: yz)
+  side_inserts = hole(block.top, at: mirrored([[length / 2 - 0.5 in, side_y - side_w / 2 - 0.275 in]], across: y), d: 5.6 mm, depth: 0.65 in)
+
+  // Shallow dimples in the wall's inside face where the combs' gasket pegs seat, 0.25 mm clear all round
+  sketch back_dimple_plan on xz(-(depth / 2 - wall)) { back_dimples = circle(d: 2.5 mm, center: [1.625 in, sill_z + 0.5 in]) + circle(d: 2.5 mm, center: [-1.625 in, sill_z + 0.5 in]) }
+  back_dimples = cut(back_dimple_plan, depth: 1.6 mm, both: true)
+  sketch side_dimple_plan on yz(length / 2 - wall) { side_dimples = circle(d: 2.5 mm, center: [side_y - 0.57 in, side_sill + 0.5 in]) + circle(d: 2.5 mm, center: [side_y - 0.57 in, side_sill + 1.5 in]) }
+  side_dimples = cut(side_dimple_plan, depth: 1.6 mm, both: true)
+  side_dimples_left = mirror(side_dimples, across: yz)
+
+  // Holes for the TPU tip-back bumpers near the back wall's top corners
+  sketch bumper_hole_plan on xz(-depth / 2) { bumper_holes = circle(d: 4.2 mm, center: [4.3 in, height - 0.35 in]) + circle(d: 4.2 mm, center: [-4.3 in, height - 0.35 in]) }
+  bumper_holes = cut(bumper_hole_plan, depth: 0.5 in, both: true)
+
+  // Back hinge knuckles on the enclosure (two, between the base's three): it tips back on these
+  sketch back_knuckle_plan on yz(-length / 2 + 1.53 in) {
+    back_knuckle = circle(d: 0.36 in, center: [yb, zh]) + rect(0.4 in, 0.36 in, center: [yb - 0.2 in, zh])
+  }
+  back_knuckle = extrude(back_knuckle_plan, (length - 0.6 in - 1.2 in) / 2 - 1.2 in - 0.06 in)
+  second_back_knuckle = repeat(back_knuckle, count: 2, by: [(length - 0.6 in - 1.2 in) / 2, 0, 0])
+  sketch back_pin_plan on yz { back_pin = circle(d: 0.2025 in, center: [yb, zh]) }
+  back_pin_bore = cut(back_pin_plan)
+
+  // Soften the outside vertical corners and top rim
+  // why: the person wants everything rounded, nothing sharp: one family of rounds, 0.03 in on outside edges and 0.015 in on wire edges; seal faces, mating faces and print-bed faces stay sharp
+  rim = fillet(edges(block.top, block.sides), 0.03 in)
+
+  frame print_bed = place(block.start, at: [0, 0])
+  frame base_hinge = place(origin: [0, yb, zh], z: [-1, 0, 0], x: [0, 0, 1])
+  frame rim_seat = place(origin: [0, 0, height], z: [0, 0, 1], x: [1, 0, 0])
+  frame comb_back = place(origin: [0, depth / 2, sill_z], z: [0, 0, 1], x: [0, 1, 0])
+  frame comb_right = place(origin: [length / 2, side_y, side_sill], z: [0, 0, 1], x: [1, 0, 0])
+  frame comb_left = place(origin: [-length / 2, side_y, side_sill], z: [0, 0, 1], x: [-1, 0, 0])
+  frame bumper_right = place(origin: [4.3 in, depth / 2, height - 0.35 in], z: [0, 1, 0], x: [1, 0, 0])
+  frame bumper_left = place(origin: [-4.3 in, depth / 2, height - 0.35 in], z: [0, 1, 0], x: [1, 0, 0])
+  frame keeper_right = place(origin: [length / 2, side_y + side_w / 2 + side_gap / 2, side_sill], z: [0, 0, 1], x: [1, 0, 0])
+  frame keeper_left = place(origin: [-length / 2, side_y + side_w / 2 + side_gap / 2, side_sill], z: [0, 0, 1], x: [-1, 0, 0])
+  frame strip_left = place(origin: [-sx, -rail_y, strip_z], z: [0, -1, 0], x: [1, 0, 0])
+  frame strip_right = place(origin: [sx, -rail_y, strip_z], z: [0, -1, 0], x: [1, 0, 0])
+  frame lid_ins = axis(lid_inserts, at: block.top)
+  frame comb_ins = axis(comb_inserts, at: comb_pillars.end)
+  frame side_ins_right = place(origin: [length / 2 - 0.5 in, sp_y, height - 0.25 in], z: [0, 0, 1], x: [1, 0, 0])
+  frame side_ins_left = place(origin: [-(length / 2 - 0.5 in), sp_y, height - 0.25 in], z: [0, 0, 1], x: [1, 0, 0])
+  frame strip_back_1 = place(origin: [sx - strip_ctrs / 2, -rail_y + rail_t, strip_z], z: [0, 1, 0], x: [1, 0, 0])
+  frame strip_back_3 = place(origin: [-sx + strip_ctrs / 2, -rail_y + rail_t, strip_z], z: [0, 1, 0], x: [1, 0, 0])
+  frame strip_ins_1 = place(origin: [sx - strip_ctrs / 2, -rail_y, strip_z], z: [0, -1, 0], x: [1, 0, 0])
+  frame strip_out_right = place(origin: [sx + strip_ctrs / 2, -rail_y + rail_t - 3 mm, strip_z], z: [0, 1, 0], x: [1, 0, 0])
+  frame strip_ins_3 = place(origin: [-sx + strip_ctrs / 2, -rail_y, strip_z], z: [0, -1, 0], x: [1, 0, 0])
+  frame strip_out_left = place(origin: [-sx - strip_ctrs / 2, -rail_y + rail_t - 3 mm, strip_z], z: [0, 1, 0], x: [1, 0, 0])
+  frame oring_seats = axis(oring_pockets, at: block.top)
+}

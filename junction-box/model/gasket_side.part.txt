@@ -1,0 +1,42 @@
+partdown 3
+part "Side comb gasket" {
+  material "Silicone rubber" (density: 1150 kg/m3)
+  color "#8c2f25"
+  made by laser
+  or made by cut, material "Silicone rubber" (density: 1150 kg/m3)
+  designation "1/16 in (1.6 mm) silicone rubber sheet, about 50A"
+
+  // why: the person asked for a laser-cut rubber piece behind each comb; silicone is safe to laser, neoprene and vinyl are not
+  // why: cut from 1/16 in (1.6 mm) sheet, but drawn at its fitted thickness: it sits in the 1.1 mm pockets behind the comb's and keeper's outer fingers and is squeezed to that (about 30%)
+  param t = 1.04 mm "Thickness as fitted (sheet is 1/16 in), drawn 0.03 mm clear of the pocket faces"
+  // why: runs from just inside the comb's front jaw wing to just ahead of the keeper's solid back wall (the keeper sits side_w / 2 + side_gap / 2 = 0.825 in behind the comb)
+  // why: reaches 0.035 in further forward than before, so the peg holes have rubber round them
+  param front = -0.66 in "Front edge, from the comb's centre"
+  param back = 0.99 in "Back edge, from the comb's centre"
+  // why: fits between the comb's solid bottom and top bands
+  param bottom = 0.11 in "Bottom edge above the sill"
+  param tall = 1.84 in "Top edge above the sill, just under the comb's top band"
+  param slit = 0.02 in "Slit width (about one laser kerf)"
+  param relief_d = 0.06 in "Round end of each slit, so it can't tear further"
+  // why: same gap heights as the side comb's fingers (bottom to top: bundle, two 8-10 AWG, two 14 AWG); gaps start 0.265 in ahead of the comb's centre
+  let z1 = 0.12 in + 0.4 in / 2
+  let z2 = 0.12 in + 0.4 in + 0.14 in + 0.24 in / 2
+  let z3 = z2 + 0.24 in + 0.14 in
+  let z4 = z3 + 0.24 in / 2 + 0.14 in + 0.13 in / 2
+  let z5 = z4 + 0.13 in + 0.14 in
+  let gy = -0.235 in
+  let sl = back + 0.05 in - gy
+
+  // Sheet with a slit along every finger gap, open at the back edge: with the keeper out, wires slide forward into their gap through the slit, and the keeper's flange clamps the slits' mouths shut again
+  sketch sheet_plan on yz(-0.14 in - 1.07 mm) {
+    slits = rect(sl, slit, center: [gy + sl / 2, z1]) + rect(sl, slit, center: [gy + sl / 2, z2]) + rect(sl, slit, center: [gy + sl / 2, z3]) + rect(sl, slit, center: [gy + sl / 2, z4]) + rect(sl, slit, center: [gy + sl / 2, z5])
+    ends = repeat(circle(d: relief_d), at: [[gy, z1], [gy, z2], [gy, z3], [gy, z4], [gy, z5]])
+    peg_holes = circle(d: 2.2 mm, center: [-0.57 in, 0.5 in]) + circle(d: 2.2 mm, center: [-0.57 in, 1.5 in])
+    sheet = rect(back - front, tall - bottom, center: [(back + front) / 2, (tall + bottom) / 2], corner: 0.06 in) - slits - ends - peg_holes
+  }
+  sheet = extrude(sheet_plan, t)
+
+  // Sits inside the wall, behind the outer fingers of the side comb and its keeper: squeezed between them and their inner jaws, and at the front between the wall's inside face and the comb's jaw wing
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame print_bed = place(sheet.start, at: [0, 0])
+}

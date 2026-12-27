@@ -1,0 +1,5 @@
+{"v":1,"createdOnFiles":{"v":1,"at":"2026-12-26T20:30:00Z"},"title":"IH 454 junction box","units":"imperial","couldInjure":true,"risks":["injury"],"suggest":[
+ {"title":"Try it","about":"Swing the door down beside the battery"},
+ {"title":"Build it","about":"Print the box and fit the fuse box"},
+ {"title":"Test hinge","about":"Does the door swing clear of the box?"},
+ {"title":"Test feet","about":"Will the bolt-down feet crack?"}],"safetyCheck":{"risks":["injury"],"outcome":"done","at":"2026-12-26T20:25:10.262Z"}}

@@ -1,0 +1,12 @@
+partdown 3
+part "M5 flat washer" {
+  bought
+  // why: a gap lets the washer sit a set distance off the face it is joined to, such as under a tray or a lid
+  param gap = 0 in "Gap to the face"
+  designation "M5 flat washer, ISO 7089, A2 stainless"
+  material "304 stainless"
+  color "#c3c6ca"
+  sketch ring_plan on xy { ring = circle(d: 10 mm) - circle(d: 5.3 mm) }
+  ring = extrude(ring_plan, 1 mm)
+  frame seat = place(origin: [0, 0, -gap], z: [0, 0, -1], x: [1, 0, 0])
+}

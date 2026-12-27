@@ -1,0 +1,21 @@
+partdown 3
+part "M4 button-head screw" {
+  bought
+  // why: one M4 x 12 for every small screw, so the person buys a single size
+  param length = 12 mm in 6..20 mm "Length"
+  // why: lets the same screw sit down in a counterbore; the head's underside lands this far below the face it is joined to
+  param sink = 0 mm in 0..5 mm "Head sunk below the face"
+  // why: the person wants one screw style across the enclosure: stainless button-head hex socket (ISO 7380), so a few hex keys do everything
+  designation "M4 x 12 button-head hex socket screw, ISO 7380, A2 stainless"
+  material "304 stainless"
+  color "#b9bcc0"
+  // Sits on the part; the shank threads into an M4 heat-set insert
+  sketch head_plan on xy { head = circle(d: 7.6 mm) }
+  head = extrude(head_plan, 2.2 mm)
+  dome = fillet(edges(head.end, head.sides), 1.32 mm)
+  sketch socket_plan on head.end { socket = polygon([[1.443 mm, 0.000 mm], [0.722 mm, 1.250 mm], [-0.722 mm, 1.250 mm], [-1.443 mm, 0.000 mm], [-0.722 mm, -1.250 mm], [0.722 mm, -1.250 mm]]) }
+  socket = cut(socket_plan, depth: 1.21 mm)
+  sketch shank_plan on xy { shank = circle(d: 4 mm) }
+  shank = extrude(shank_plan, length, down: true)
+  frame head_seat = place(origin: [0, 0, sink], z: [0, 0, -1], x: [1, 0, 0])
+}

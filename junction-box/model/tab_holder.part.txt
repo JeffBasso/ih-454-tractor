@@ -1,0 +1,51 @@
+partdown 3
+part "Vapour tab holder" {
+  material "ASA" (density: 1070 kg/m3)
+  color "#4a4f56"
+  made by print(walls: 4, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+  // Holds two 3/4 in square vapour tabs just inside the top of the door opening, behind the box's front header and inside the door seal. It pegs onto the lid's underside, so it lifts off with the lid.
+  // why: the person wanted the door to close over the slot; its mouth faces the door, level with the door's inner lip, so the shut door blocks it and the tabs stay inside the sealed box (the first slot, in the lid's front edge, sat above the door and was open to the outside)
+  // Drawn in the lid's coordinates: z = 0 is the lid's underside, y is toward the back
+  let header_in = -4.3 in / 2 + 0.14 in
+  let y_front = header_in + 0.01 in
+  let cell_w = 0.78 in
+  let rib = 0.05 in
+  let side = 0.06 in
+  let w = 2 * cell_w + rib + 2 * side
+  let slot_deep = 0.765 in
+  let back_t = 0.05 in
+  let deep = slot_deep + back_t
+  // why: the mouth sits within the band the door's inner lip covers (0.22 to 0.34 in below the lid), just under the header
+  let slot_top = -0.18 in - 1.2 mm
+  let slot_h = 2.5 mm
+  let slot_bot = slot_top - slot_h
+  let floor_t = 1.6 mm
+  let z_bot = slot_bot - floor_t
+  let cx = (cell_w + rib) / 2
+
+  sketch block_plan on xy(z_bot) { block = rect(w, deep, center: [0, y_front + deep / 2], corner: 0.06 in) }
+  block = extrude(block_plan, -z_bot)
+  soft = fillet(edges(block.start, block.sides), 0.03 in)
+
+  // Two cells, one tab each, open toward the door
+  sketch cell_plan on xz(-y_front) { cells = rect(cell_w, slot_h, center: [cx, (slot_top + slot_bot) / 2]) + rect(cell_w, slot_h, center: [-cx, (slot_top + slot_bot) / 2]) }
+  cells = cut(cell_plan, depth: slot_deep)
+  // why: a small lead-in so a tab's corner finds the mouth
+  lead = chamfer(edges(cells.walls, block.sides), 0.5 mm)
+
+  // Grille under each tab, facing down into the box: 2 mm slots, 1.6 mm ribs, about half open, so vapour gets out but a tab can't fall through
+  sketch grille_plan on xy(slot_bot) { grille = repeat(rect(2 mm, 0.6 in, corner: 1 mm), at: grid(center: [cx, y_front + slot_deep / 2], count: [5, 1], step: [3.6 mm, 1 mm])) + repeat(rect(2 mm, 0.6 in, corner: 1 mm), at: grid(center: [-cx, y_front + slot_deep / 2], count: [5, 1], step: [3.6 mm, 1 mm])) }
+  grille = cut(grille_plan, depth: floor_t + 0.1 mm)
+
+  // Two pegs press into holes in the lid's underside
+  sketch peg_plan on xy { pegs = circle(d: 3 mm, center: [0.6 in, y_front + deep / 2]) + circle(d: 3 mm, center: [-0.6 in, y_front + deep / 2]) }
+  pegs = extrude(peg_plan, 3.5 mm)
+  peg_tips = chamfer(edges(pegs.end, pegs.sides), 0.4 mm)
+
+  // why: printed grille-down, so the grille needs no support and each cell's roof is a short 0.78 in bridge
+  frame print_bed = place(block.start, at: [0, 0])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame tab_a = place(origin: [-cx, y_front + 0.01 in + 0.375 in, slot_bot], z: [0, 0, 1], x: [1, 0, 0])
+  frame tab_b = place(origin: [cx, y_front + 0.01 in + 0.375 in, slot_bot], z: [0, 0, 1], x: [1, 0, 0])
+}

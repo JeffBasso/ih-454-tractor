@@ -1,0 +1,53 @@
+partdown 3
+part "Side comb keeper" {
+  material "ASA" (density: 1070 kg/m3)
+  color "#5b6068"
+  made by print(walls: 4, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+
+  // why: drops into the channel behind the side comb once the wires are in, closing the open ends of the fingers
+  // why: widened so the keeper alone lifts out and wires can be fed in from behind without taking the comb off
+  param gap = 0.5 in "Channel width it fills"
+  param tall = 2.1 in "Height from sill to box rim"
+  param thick = 0.45 in "Strip thickness, through the wall"
+  param inset = 0.3 in "How far it reaches inside the wall face, matching the comb"
+  param lap = 0.11 in "Flange lap over the wall behind the slot"
+  param flange_h = 1.1 in "Inside flange height, below the corner boss"
+
+  sketch strip_plan on yz(-inset) { strip = rect(gap - 0.03 in, tall, center: [0, tall / 2]) }
+  strip = extrude(strip_plan, inset)
+  soft = fillet(edges(strip.start + strip.end, strip.sides), 0.015 in)
+
+  // Pocket for the back of the side comb's gasket: outer strip in front of it, inner jaw behind, so it clamps the slits' open ends shut
+  // why: open at the bottom and front, so the keeper drops straight down over the gasket; a solid back wall and top band tie strip and jaw together
+  param wall_t = 0.14 in "Box wall thickness"
+  param gasket_gap = 1.1 mm "Gasket pocket depth (1/16 in silicone squeezed about 30%)"
+  sketch pocket_plan on yz(-wall_t) { pocket = rect(gap - 0.03 in - 0.05 in, tall - 0.24 in, center: [-0.025 in - 0.005 in, (tall - 0.26 in) / 2]) }
+  pocket = cut(pocket_plan, depth: gasket_gap)
+  // why: lead-in on the jaw's bottom edge guides the gasket into the pocket as the keeper drops
+  lead_in = chamfer(edges(strip.bottom, pocket.walls), 0.03 in)
+
+  // why: groove down its front face takes the comb's finger tips, so each finger is held at both ends
+  sketch tip_groove_plan on yz(0.01 in) { tip_groove = rect(0.115 in, tall + 0.2 in, center: [-(gap - 0.03 in) / 2 + 0.0425 in, tall / 2]) }
+  tip_groove = cut(tip_groove_plan, depth: 0.32 in)
+
+  // T-edge: flange outside the wall at the slot's back edge stops it being pushed in; the jaw inside stops it coming out
+  // Drip lip outside the wall along the bottom, continuing the comb's, so water sheds down and off at the sill
+  param drip_h = 0.25 in "Drip lip drop below the sill"
+  param cover_back = 0.575 in "Cover plate reach behind the keeper's centre"
+  // why: drawn with the same sloped top as the combs' lips, so water runs off outward and the joint between them lines up
+  // why: runs the full width of the cover plate above it, so the bottom of the frame is one even bar with the comb's
+  sketch drip_plan on xz(-(cover_back - (gap - 0.03 in) / 2) / 2) { drip = polygon([[0, -drip_h], [0.08 in, -drip_h], [0.08 in, 0.05 in], [0.03 in, 0.1 in], [0, 0.1 in]]) }
+  drip = extrude(drip_plan, cover_back + (gap - 0.03 in) / 2, both: true)
+  // Cover plate outside the wall: spans the whole keeper and runs back to where the box's corner starts to round, so it reads as one clean cover instead of a small strip
+  // why: the person asked for the keeper to cover the whole rounded section, not show as a small bump
+  // why: it starts just above the drip lips so it doesn't sit on them, and stops 0.02 in short of the corner's round
+  sketch out_flange_plan on yz { out_flange = rect(cover_back + (gap - 0.03 in) / 2, tall - 0.12 in, center: [(cover_back - (gap - 0.03 in) / 2) / 2, 0.12 in + (tall - 0.12 in) / 2], corner: 0.1 in) }
+  out_flange = extrude(out_flange_plan, 0.06 in)
+  // why: the person found square 90° corners on the keeper; its flange, drip lip and strip edges are rounded like the combs beside it
+  keeper_soft = fillet(edges(out_flange.end, out_flange.sides) + edges(drip.start + drip.end, drip.sides), 0.02 in)
+
+  // why: held down by the lid, which sits right on its top edge, so it needs no screw, pillar or bar; take the lid off and it lifts straight out
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame print_bed = place(strip.start, at: [0, 0])
+}

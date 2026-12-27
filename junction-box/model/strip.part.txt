@@ -1,0 +1,22 @@
+partdown 3
+part "Blue Sea 2508 terminal block" {
+  bought
+  designation "Blue Sea Systems 2508 8-circuit terminal block"
+  mass 95 g
+  color "#202124"
+  // rough: overall size from the catalogue, details simplified
+  param strip_len = 5.5 in "Length"
+  param strip_ctrs = 128.6 mm "Mounting centres"
+
+  sketch base_plan on xy { outline = rect(strip_len, 1.33 in, corner: 0.08 in) }
+  base = extrude(base_plan, 0.45 in)
+  sketch barrier_plan on base.end { barriers = repeat(rect(0.06 in, 1.25 in), at: row(from: [-2.2 in, 0], to: [2.2 in, 0], count: 9)) }
+  barriers = extrude(barrier_plan, 0.22 in)
+  sketch screw_plan on base.end { screws = repeat(circle(d: 0.3 in), at: grid(center: [0, 0], count: [8, 2], step: [0.55 in, 0.7 in])) }
+  screws = extrude(screw_plan, 0.12 in)
+  color screws.end "#c9a44c"
+  mount_holes = hole(base.end, at: [[-strip_ctrs / 2, 0], [strip_ctrs / 2, 0]], d: 0.21 in)
+
+  frame base_seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame screw_heads = axis(mount_holes, at: base.end)
+}

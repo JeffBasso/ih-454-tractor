@@ -1,0 +1,15 @@
+partdown 3
+part "Door bumper pad" {
+  material "TPU 95A" (density: 1210 kg/m3, modulus: 26 MPa, yield: 8 MPa)
+  color "#1b1d20"
+  made by print(walls: 3, infill: 100)
+  // A soft pad on the flat top of each door catch's ramp: the open door lies on these on the tray, so the catches don't scrape
+  // why: the person wants printed TPU on the soft parts that take knocks; two pegs hold each pad, no glue
+  sketch pad_plan on xy { pad = rect(1.6 in, 0.32 in, corner: 0.08 in) }
+  pad = extrude(pad_plan, 0.06 in)
+  soft = fillet(edges(pad.end, pad.sides), 0.02 in)
+  sketch peg_plan on xy { pegs = circle(d: 2.5 mm, center: [-0.5 in, 0]) + circle(d: 2.5 mm, center: [0.5 in, 0]) }
+  pegs = extrude(peg_plan, 3 mm, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame print_bed = place(pad.end, at: [0, 0])
+}

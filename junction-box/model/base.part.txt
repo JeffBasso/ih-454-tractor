@@ -1,0 +1,118 @@
+partdown 3
+part "Hinged base" {
+  material "ASA" (density: 1070 kg/m3)
+  color "#2f3237"
+  made by print(walls: 4, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+
+  use body = part("body.part")
+  // why: stays bolted to the tray; the enclosure above hinges on it and screws down into it, so the box can tip back for wiring
+  param raise = 0.9 in in 0.3..1.2 in "Base height (lifts the door hinge clear of a tray lip)"
+  param ext = 0.25 in in 0.15..0.5 in "Base past each end"
+  let yb = body.depth / 2 + 0.2 in
+  let zh = 0.18 in
+  let hx = body.length / 2 - body.wall - 0.2 in
+  let hy = -body.depth / 2 + 0.45 in
+
+  // Solid plate, like the fuse box's own flange
+  sketch plate_plan on xy(-raise) { plate = rect(body.length + 2 * ext, body.depth, corner: 0.18 in) }
+  plate = extrude(plate_plan, raise)
+  // why: the outer top edges slope down and out so water sheds away from the joint
+  // The front edge stays square: the door's bottom seal presses on the base's front face there
+  shed = chamfer(edges(plate.end, plate.back + plate.left + plate.right), 0.1 in)
+
+  // Four tray bolts, heads sunk flush so the enclosure sits flat over them; reached with the enclosure tipped back
+  // why: M5 now, the same bolt as the fuse box and strips, so one size is bought in bulk
+  let tbx = body.length / 2 - body.wall - 0.8 in
+  tray_bolts = hole(plate.end, at: mirrored([[tbx, 0.75 in]], across: both), d: 5.3 mm, counterbore_d: 0.55 in, counterbore_depth: 0.22 in)
+  // Centring collar under each tray bolt: drops into the tray's 17/64 in hole so the thinner M5 sits centred and can't shift
+  // rough: the tray's thickness isn't modelled; taken as about 1/8 in, so the collar stays shorter than that
+  param collar_h = 2.5 mm "Collar height, less than the tray's thickness"
+  sketch collar_plan on xy(-raise) { collars = repeat(circle(d: 6.5 mm) - circle(d: 5.3 mm), at: mirrored([[tbx, 0.75 in]], across: both)) }
+  collars = extrude(collar_plan, collar_h, down: true)
+
+  // M4 heat-set inserts the two long hold-down screws thread into
+  hold_inserts = hole(plate.end, at: mirrored([[hx, hy]], across: y), d: 5.6 mm, depth: 0.45 in)
+
+  // The base is the box's floor now: the shell above has no floor of its own, so the strips are open from below when it tips back
+  // Raised inner lip just inside the shell's bottom ledge at each end, standing well above it, like a shed-roof overlap; open at the back so the shell can tip, and at the front, where the door seals on the base
+  // why: the person wants water outside always having to climb to get in, and water inside always running down and out
+  param lip_h = 0.3 in in 0.15..0.45 in "Inner lip height"
+  let lo = body.wall + body.ledge_w + 0.04 in
+  let cx = body.length / 2 - body.wall - 0.2 in
+  let cy = -body.depth / 2 + 0.45 in
+  sketch lip_plan on plate.end {
+    lip = rect(body.length - 2 * lo, body.depth - 2 * lo) - rect(body.length - 2 * lo - 0.16 in, body.depth - 2 * lo - 0.16 in) - rect(body.length, 0.8 in, center: [0, body.depth / 2 - 0.2 in]) - rect(0.5 in, 0.5 in, center: [cx, cy]) - rect(0.5 in, 0.5 in, center: [-cx, cy]) - rect(body.length, 0.3 in, center: [0, -body.depth / 2 + lo + 0.04 in])
+  }
+  lip = extrude(lip_plan, lip_h)
+
+  // Floor channels: two crossing grooves run any water to one center drain, which goes straight out onto the tray, clear of the tray bolts
+  param drain_d = 0.35 in "Center drain diameter"
+  sketch funnel_plan on plate.end { funnel = rect(body.length - 1.4 in, 0.3 in, center: [0, -0.2 in], corner: 0.12 in) + rect(0.3 in, body.depth - 1.6 in, center: [0, -0.2 in], corner: 0.12 in) }
+  funnel = cut(funnel_plan, depth: 0.08 in)
+  drain = hole(plate.end, at: [[0, -0.2 in]], d: drain_d)
+
+  // Groove for the same 3 mm O-ring cord as the door, a U under the shell's back and end walls that ends under the front columns; the long front screws squeeze the shell down onto it, and the door seals the front
+  sketch cord_plan on plate.end {
+    cord = rect(body.length - 0.36 in + 3.2 mm, body.depth - 0.36 in + 3.2 mm) - rect(body.length - 0.36 in - 3.2 mm, body.depth - 0.36 in - 3.2 mm) - rect(body.length - 2 * body.wall - 0.8 in, 0.3 in, center: [0, -body.depth / 2 + 0.18 in])
+  }
+  cord_groove = cut(cord_plan, depth: 2.4 mm)
+
+  // Hinge knuckles along the back edge (three), the enclosure's two fit between them
+  sketch knuckle_plan on yz(-body.length / 2 + 0.3 in) {
+    knuckle = circle(d: 0.36 in, center: [yb, zh]) + rect(0.48 in, raise, center: [yb - 0.06 in, -raise / 2]) + rect(0.36 in, zh, center: [yb, zh / 2])
+  }
+  knuckle = extrude(knuckle_plan, 1.2 in)
+  more_knuckles = repeat(knuckle, count: 3, by: [(body.length - 0.6 in - 1.2 in) / 2, 0, 0])
+  sketch pin_plan on yz { pin = circle(d: body.pin_d, center: [yb, zh]) }
+  pin_bore = cut(pin_plan)
+
+  // Front hinge knuckles (three) for the door: the door hangs on the fixed base, so it lies flat on its own and stays put while the shell tips back
+  // why: the person wants the door to stay down with the base, out of the way of the screw terminals, when the box is tipped back for wiring
+  // why: the hinge sits low on the base's front face, so the door's bottom edge can seal flat on that face with nothing standing up across the front
+  let yf = -body.depth / 2 - 0.18 in
+  let zf = -0.32 in
+  sketch front_knuckle_plan on yz(-body.length / 2 + 0.3 in) {
+    front_knuckle = circle(d: 0.34 in, center: [yf, zf]) + rect(0.3 in, 0.32 in, center: [-body.depth / 2 - 0.05 in, zf])
+  }
+  front_knuckle = extrude(front_knuckle_plan, 1.2 in)
+  more_front_knuckles = repeat(front_knuckle, count: 3, by: [(body.length - 0.6 in - 1.2 in) / 2, 0, 0])
+  sketch front_pin_plan on yz { front_pin = circle(d: body.pin_d, center: [yf, zf]) }
+  front_pin_bore = cut(front_pin_plan)
+
+  // Hinge rod retaining plates, one on each outer knuckle end: the rods are cut short to sit just inside these ends
+  // why: the person was worried the hinge rods would walk out under vibration, and asked for small plates screwed over each end
+  // Boss under each outer front knuckle for the plate screw
+  let ke = body.length / 2 - 0.3 in
+  sketch plate_boss_plan on yz(ke - 0.6 in) { plate_boss = rect(0.33 in, 0.48 in, center: [-body.depth / 2 - 0.165 in, -0.64 in]) }
+  plate_boss = extrude(plate_boss_plan, 0.6 in)
+  plate_boss_left = mirror(plate_boss, across: yz)
+  // why: the cut-short front rod reaches past the plate boss's top, so its bore is cleared through the boss too
+  front_pin_clear = cut(front_pin_plan)
+  frame plate_back_right = place(origin: [ke, yb, zh], z: [1, 0, 0], x: [0, 1, 0])
+  frame plate_back_left = place(origin: [-ke, yb, zh], z: [-1, 0, 0], x: [0, -1, 0])
+  frame plate_front_right = place(origin: [ke, yf, zf], z: [1, 0, 0], x: [0, 1, 0])
+  frame plate_front_left = place(origin: [-ke, yf, zf], z: [-1, 0, 0], x: [0, -1, 0])
+  frame plate_ins_back_right = place(origin: [ke, yb, zh - 0.36 in], z: [1, 0, 0], x: [0, 1, 0])
+  frame plate_ins_back_left = place(origin: [-ke, yb, zh - 0.36 in], z: [-1, 0, 0], x: [0, -1, 0])
+  frame plate_ins_front_right = place(origin: [ke, yf, zf - 0.36 in], z: [1, 0, 0], x: [0, 1, 0])
+  frame plate_ins_front_left = place(origin: [-ke, yf, zf - 0.36 in], z: [-1, 0, 0], x: [0, -1, 0])
+  // M4 heat-set insert at each, with a 3.3 mm pilot on clean through the knuckle or boss behind it
+  // why: every small screw is the same M4 x 12; if an insert fails, drill the pilot out to 4.4 mm and use a longer M4 screw with a nut on the far side
+  plate_ins_br = hole(plate_ins_back_right, at: [[0, 0]], d: 5.6 mm, depth: 9.5 mm)
+  plate_ins_bl = hole(plate_ins_back_left, at: [[0, 0]], d: 5.6 mm, depth: 9.5 mm)
+  plate_ins_fr = hole(plate_ins_front_right, at: [[0, 0]], d: 5.6 mm, depth: 9.5 mm)
+  plate_ins_fl = hole(plate_ins_front_left, at: [[0, 0]], d: 5.6 mm, depth: 9.5 mm)
+  plate_thru_br = hole(plate_ins_back_right, at: [[0, 0]], d: 3.3 mm, depth: 1.2 in)
+  plate_thru_bl = hole(plate_ins_back_left, at: [[0, 0]], d: 3.3 mm, depth: 1.2 in)
+  plate_thru_fr = hole(plate_ins_front_right, at: [[0, 0]], d: 3.3 mm, depth: 0.6 in)
+  plate_thru_fl = hole(plate_ins_front_left, at: [[0, 0]], d: 3.3 mm, depth: 0.6 in)
+
+  frame print_bed = place(plate.start, at: [0, 0])
+  frame tray_heads = axis(tray_bolts, at: plate.end)
+  frame tray_unders = axis(tray_bolts, at: plate.start)
+  frame hold_ins = axis(hold_inserts, at: plate.end)
+  frame hinge = place(origin: [0, yb, zh], z: [-1, 0, 0], x: [0, 0, 1])
+  frame back_pin = place(origin: [0, yb, zh], z: [1, 0, 0], x: [0, 0, 1])
+  frame front_hinge = place(origin: [0, yf, zf], z: [1, 0, 0], x: [0, 0, 1])
+}

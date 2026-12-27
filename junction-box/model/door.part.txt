@@ -1,0 +1,141 @@
+partdown 3
+part "Front door" {
+  material "ASA" (density: 1070 kg/m3)
+  color "#3a3e43"
+  made by print(walls: 5, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+
+  use body = part("body.part")
+  param door_t = 0.16 in in 0.12..0.25 in "Door thickness"
+  param fuse_cols: count = 18 in 6..22 "Spare fuses per row"
+  param fuse_pitch = 10 mm "Spare fuse spacing"
+  let yf = -body.depth / 2
+  let yh = -body.depth / 2 - 0.18 in
+  // why: hinged low on the base's front face; the door reaches below the base's top and seals on its front face, so nothing stands across the opening
+  let zh = -0.32 in
+  let z0 = -0.14 in
+  let zt = body.height - 0.02 in
+  let rack_w = fuse_cols * fuse_pitch + 8 mm
+  let zc = (z0 + zt) / 2
+
+  // Door panel that closes the open front
+  sketch panel_plan on xz(-yf) { panel = rect(body.length + 2 mm, zt - z0, center: [0, (z0 + zt) / 2], corner: 0.15 in) }
+  panel = extrude(panel_plan, door_t)
+
+  // why: this lip drops inside the opening to keep dust out and locate the door
+  sketch lip_plan on xz(-yf) {
+    lip = rect(body.length - 2 * body.wall - 0.05 in, body.height - 0.84 in, center: [0, (0.62 in + body.height - 0.22 in) / 2]) - rect(body.length - 2 * body.wall - 0.29 in, body.height - 1.08 in, center: [0, (0.62 in + body.height - 0.22 in) / 2])
+  }
+  lip = extrude(lip_plan, 0.12 in, down: true)
+
+  // Groove for pressed-in 3 mm O-ring cord; its top and sides land on the body's header and end walls, its bottom on the base's front face, and the draw latches squeeze it
+  // why: the person wants the front sealed tight
+  // why: kept in from the door's edges so the groove leaves a printable wall outside it
+  let gx = body.length / 2 - body.wall / 2 - 0.5 mm
+  // why: the bottom seal run sits mostly on the base's front face while leaving a printable wall under its groove
+  let gb = -0.035 in
+  let gt = body.height - 0.15 in
+  sketch seal_plan on xz(-yf) {
+    seal = rect(2 * gx + 3.2 mm, gt - gb + 3.2 mm, center: [0, (gb + gt) / 2], corner: 2.1 mm) - rect(2 * gx - 3.2 mm, gt - gb - 3.2 mm, center: [0, (gb + gt) / 2], corner: 0.3 mm)
+  }
+  seal_groove = cut(seal_plan, depth: 2.4 mm, both: true)
+
+  // Rack that holds spare ATO/ATC blade fuses, blades in
+  sketch rack_plan on xz(-yf) { rack = rect(rack_w, 2.2 in, center: [0, zc], corner: 0.1 in) }
+  rack = extrude(rack_plan, 0.32 in, down: true)
+  sketch pocket_plan on xz(-yf) {
+    pockets = repeat(rect(5.6 mm, 19.6 mm), at: grid(center: [0, zc], count: [fuse_cols, 2], step: [fuse_pitch, 1.05 in]))
+  }
+  pockets = cut(pocket_plan, depth: 0.28 in, from: 0.04 in)
+  // Grooves for the silicone bands that hold the fuses in
+  sketch band_plan on xz(-yf) {
+    bands = rect(rack_w + 0.2 in, 0.12 in, center: [0, zc - 0.525 in]) + rect(rack_w + 0.2 in, 0.12 in, center: [0, zc + 0.525 in])
+  }
+  band_grooves = cut(band_plan, depth: 0.1 in, from: 0.26 in)
+
+  // Hinge knuckles that fit between the body's
+  // why: their inner side stands 0.02 in back from the base's front, and they end 0.07 in short of the base's knuckles so their rounded roots don't rub them
+  sketch knuckle_plan on yz(-body.length / 2 + 1.57 in) {
+    knuckle = circle(d: 0.34 in, center: [yh, zh]) + rect(0.32 in, z0 - zh + 0.15 in, center: [yh - 0.02 in, (zh + z0 + 0.15 in) / 2])
+  }
+  knuckle = extrude(knuckle_plan, (body.length - 0.6 in - 1.2 in) / 2 - 1.2 in - 0.14 in)
+  second_knuckle = repeat(knuckle, count: 2, by: [(body.length - 0.6 in - 1.2 in) / 2, 0, 0])
+  sketch pin_plan on yz { pin = circle(d: 0.2025 in, center: [yh, zh]) }
+  pin_bore = cut(pin_plan)
+  // why: rounded where the knuckles meet the door so the hinge corner doesn't start a crack
+
+
+  // Latch catches: one solid block per draw latch on the door's top edge. The latch's round stem drops down its slot, and the collar on the stem nests in a shallow round cup on the outer face, so the strap's pull holds it in and it can't shake off
+  // why: the person pointed out that on these latches the collar behind the grip does the holding; the grip is only a pull tab, and here it stands free beyond the catch
+  // why: cx matches the lid's latch position (lid.part lx)
+  let cx = 4.3 in
+  let cw = 2 in
+  // rough: the latch's stem is scaled from its drawing at about 0.48 in, the collar at about 0.6 in; check the real latch
+  // why: clear of the stem even if it's 1/16 in bigger than the guess
+  param slot_w = 0.55 in in 0.45..0.65 in "Slot width for the latch's stem"
+  param cup_d = 0.72 in in 0.6..0.85 in "Cup diameter for the latch's collar"
+  param cup_depth = 0.08 in in 0.04..0.15 in "Cup depth"
+  let c_bot = body.height - 0.15 in
+  // why: the one size to change once the real latch is in hand: it sets how far the collar sits from the strap's pin, so how hard the strap pulls
+  param catch_t = 0.5 in in 0.35..0.7 in "Catch depth out from the door (sets the strap's stretch)"
+  // Collar's centre line, level with the strap's pin
+  let g_z = body.height + 0.61 in
+  let c_top = body.height + 1.1 in
+  let slot_bot = g_z - slot_w / 2
+  let px = slot_w / 2 + (cw - slot_w) / 4
+  sketch catch_plan on xz(-yf) {
+    catches = repeat(rect(cw, c_top - c_bot, center: [0, (c_bot + c_top) / 2], corner: 0.06 in) - rect(slot_w, c_top - slot_bot + 0.2 in, center: [0, (slot_bot + c_top + 0.2 in) / 2], corner: slot_w / 2), at: [[cx, 0], [-cx, 0]])
+  }
+  catches = extrude(catch_plan, catch_t)
+  // Backing behind each prong, over the lid's top: deepens the prongs against the strap's pull
+  let bh = c_top - body.height - 0.42 in
+  let bz = (body.height + 0.42 in + c_top) / 2
+  let ww = (cw - slot_w) / 2
+  sketch backer_plan on xz(-yf) {
+    // why: each wing behind a prong has the prong's own outline: the same 0.06 in round on its outer corners and a square inner top corner like the prong's slot edge, so the two meet flush with no step or notch; its lower corners are rounded too
+    backers = repeat(rect(ww, bh, center: [px, bz], corner: 0.06 in) + rect(0.1 in, 0.1 in, center: [slot_w / 2 + 0.05 in, c_top - 0.05 in]) + rect(ww, bh, center: [-px, bz], corner: 0.06 in) + rect(0.1 in, 0.1 in, center: [-(slot_w / 2 + 0.05 in), c_top - 0.05 in]), at: [[cx, 0], [-cx, 0]])
+  }
+  // why: short enough to clear the latch ears, which now sit near the lid's front edge, and starting 0.03 in above the lid's full-width riser
+  backers = extrude(backer_plan, 0.15 in, down: true)
+  // Ramp under each catch: grows out of the door's outer face low down and climbs to full depth just under the T-handle
+  // why: the person pointed out the catch doesn't need a 90° corner; the strap's pull now spreads down a long taper instead of peeling the catch off the face at one square edge
+  param ramp_start = 0.5 in in 0.3..1.5 in "Height where the catch ramp starts"
+  let ramp_out = catch_t + 0.2 in
+  sketch ramp_plan on yz(cx - cw / 2) {
+    ramp = polygon([[yf - door_t + 0.02 in, ramp_start], [yf - ramp_out, body.height - 0.45 in], [yf - ramp_out, body.height], [yf - catch_t + 0.02 in, body.height + 0.22 in], [yf - 0.02 in, body.height + 0.22 in], [yf - 0.02 in, body.height - 0.3 in]])
+  }
+  ramps = extrude(ramp_plan, cw)
+  left_ramp = mirror(ramps, across: yz)
+
+  // Peg holes for the TPU bumper pad on each ramp's flat top
+  sketch pad_hole_plan on xz(-(yf - ramp_out)) { pad_holes = repeat(circle(d: 2.6 mm), at: [[cx - 0.5 in, body.height - 0.22 in], [cx + 0.5 in, body.height - 0.22 in], [-cx - 0.5 in, body.height - 0.22 in], [-cx + 0.5 in, body.height - 0.22 in]]) }
+  pad_holes = cut(pad_hole_plan, depth: 3.5 mm)
+  // why: the person wants everything rounded, nothing sharp: one family of rounds, 0.03 in on outside edges and 0.015 in on wire edges; seal faces, mating faces and print-bed faces stay sharp
+  outer_soft = fillet(edges(panel.end, panel.sides), 0.03 in)
+  knuckle_roots = fillet(edges(panel.end, knuckle + second_knuckle, concave), 0.08 in)
+  // Every edge the strap or T-handle can touch is rounded, the same on both cheeks of both catches, so nothing chafes the rubber
+  // why: the person wants everything rounded, nothing sharp
+  catch_soft = fillet(edges(catches.end, catches.sides), 0.03 in)
+  // Round cup on the outer face that the collar nests in; with the slot above it narrower than the collar, it has to be stretched back out of the cup to lift off
+  // why: the person wants it a little cupped to grab the collar so it can't shake off
+  sketch cup_plan on xz(-(yf - catch_t)) { cups = repeat(circle(d: cup_d), at: [[cx, g_z], [-cx, g_z]]) }
+  cups = cut(cup_plan, depth: cup_depth)
+  cup_soft = fillet(edges(cups.walls, catches.end), 0.02 in)
+  // Finger room: above the root, each catch steps in to a narrower head, so there is open air behind the grip's two wings instead of pockets with thin walls beside them
+  // why: the person found the pull handles tight, then found the two finger pockets odd with thin walls left outside them; a clean shoulder gives more room and nothing thin
+  param head_w = 1.2 in in 1 in..1.6 in "Catch head width above the root"
+  // why: the head starts just under the grip, so each prong keeps its full 2 in width at its root, where the hot test showed the layers starting to pull apart
+  let head_bot = g_z - 0.3 in
+  sketch shoulder_plan on xz(-(yf - catch_t)) { shoulders = repeat(rect(1 in, c_top + 0.3 in - head_bot, center: [head_w / 2 + 0.5 in, (head_bot + c_top + 0.3 in) / 2], corner: 0.1 in) + rect(1 in, c_top + 0.3 in - head_bot, center: [-(head_w / 2 + 0.5 in), (head_bot + c_top + 0.3 in) / 2], corner: 0.1 in), at: [[cx, 0], [-cx, 0]]) }
+  // why: through the backers behind the head too, so they step in with it and leave no thin sliver outside
+  shoulders = cut(shoulder_plan, depth: catch_t + 0.2 in)
+  shoulder_soft = fillet(edges(shoulders.walls, catches.end), 0.03 in)
+  // why: the wings' back edges get the same 0.03 in round as their front, so each wing reads the same from every side
+  backer_soft = fillet(edges(backers.end, backers.sides + shoulders.walls), 0.03 in)
+
+  // why: printed standing on its end, so the strap's pull on each catch and ramp runs along the layers instead of peeling them apart (face-down it failed its strength test)
+  frame print_bed = place(origin: [-(body.length + 2 mm) / 2, yf, zc], z: [-1, 0, 0], x: [0, 0, 1])
+  frame pad_right = place(origin: [cx, yf - ramp_out, body.height - 0.22 in], z: [0, -1, 0], x: [1, 0, 0])
+  frame pad_left = place(origin: [-cx, yf - ramp_out, body.height - 0.22 in], z: [0, -1, 0], x: [1, 0, 0])
+  frame hinge = place(origin: [0, yh, zh], z: [1, 0, 0], x: [0, 0, 1])
+}

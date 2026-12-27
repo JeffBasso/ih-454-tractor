@@ -1,0 +1,159 @@
+partdown 3
+part "Fuse box lid" {
+  material "ASA" (density: 1070 kg/m3)
+  color "#4a4f56"
+  made by print(walls: 5, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+
+  use body = part("body.part")
+  param lid_t = 0.24 in in 0.16..0.4 in "Lid thickness"
+  // rough: should match the inner opening of the fuse box's rubber gasket frame, not yet measured
+  param cut_len = 5.3 in in 3..5.6 in "Wire opening length"
+  param cut_wid = 2.4 in in 1.5..2.7 in "Wire opening width"
+  // why: measured on the real TrueMods box: bolt holes 6 in by 3 1/8 in apart (6 3/4 in diagonal)
+  param slot_pitch = 6 in in 5..7 in "Fuse box bolt spacing, long way"
+  param slot_y = 3.125 in in 2.5..3.5 in "Fuse box bolt spacing, short way"
+  param fb_len = 6.5 in "Fuse box base length"
+  param fb_wid = 3.625 in "Fuse box base width"
+  let px = body.length / 2 - body.wall - 0.2 in
+  let py_back = body.depth / 2 - body.wall - 0.2 in
+  let py_front = -body.depth / 2 + 0.45 in
+
+  // Plate the fuse box bolts to
+  sketch plate_plan on xy { outline = rect(body.length, body.depth, corner: 0.18 in) }
+  plate = extrude(plate_plan, lid_t)
+
+  // Screws down into the body's corner posts
+  lid_screws = hole(plate.end, at: mirrored([[px, py_back], [px, py_front]], across: y), d: 4.4 mm, counterbore_d: 8.5 mm, counterbore_depth: 0.1 in)
+
+  // Draw latch ears, printed as part of the lid near its front, clear of the fuse box; each strap runs forward and pulls the door's top in onto its seal
+  // why: the person didn't want a separate steel bracket: the ears are built into the lid, with a rod driven through as the pivot
+  // why: the latches live on the shell so nothing hangs under the open door
+  // why: matches the door's catches (door.part cx); moved out 0.07 in with the wider slot so the inner ear keeps its clearance to the fuse box
+  let lx = 4.3 in
+  // why: the bought latch's strap is short (0.94 in from its pin to the collar that holds it, scaled from its drawing), so the pivot sits near the lid's front edge; it stretches about 10% to reach the door catch's cup
+  let ly = -1.54 in
+  // why: a 3/16 in rod bears on more of each ear than the 1/8 in hinge rod; the strap's 0.19 in eye takes it
+  let pin_d = 0.1875 in
+  param pivot_h = 0.36 in in 0.36..0.5 in "Latch pivot height above the lid"
+  // why: thinner than before so the outer ear clears the front hold-down screw beside it, with the pivot now near the front edge
+  param ear_t = 0.45 in in 0.25..0.5 in "Latch ear thickness"
+  // rough: the ears stand 0.85 in apart, for the latch's rubber loop (about 0.77 in wide on its drawing, inside a 0.99 in bracket)
+  let ear_in = 0.425 in
+  let pz = lid_t + pivot_h
+  let ear_out = ear_in + ear_t
+  // why: the outer ear is 0.06 in thicker than the inner one so its pin cap can sit flush in a socket and its M4 x 12 screw still ends inside the ear; it still clears the front hold-down screw's counterbore
+  let ear_t_o = ear_t + 0.06 in
+  let ear_out_o = ear_in + ear_t_o
+  // why: a real, visible base plate for the fuse box, not a skin: thick enough to read as one platform that the latch ears grow out of
+  param riser_h = 0.15 in in 0.06..0.2 in "Riser height under the fuse box and ears"
+  let rz = lid_t + riser_h
+
+  // One riser across the lid: the fuse box's flat gasket seat and a band along the front that carries both latch ears are a single raised platform, so the top reads as one clean piece
+  // why: the ears now sit near the front edge for the bought latch, so the band runs ear to ear in front of the fuse box
+  // why: the person wanted the band to run the full width so each ear stands wholly on it and its root round runs all the way round; the front hold-down screws now go through it in deeper counterbores
+  let band_x = body.length / 2 - 0.12 in
+  let band_front = -body.depth / 2 + 0.12 in
+  // why: the person asked for the ear brackets and the fuse box plate to be fused into one uniform riser
+  sketch riser_plan on plate.end {
+    riser = rect(fb_len + 0.4 in, fb_wid + 0.4 in, corner: 0.3 in) + rect(2 * band_x, ly + 1.4 in - band_front, center: [0, (band_front + ly + 1.4 in) / 2], corner: 0.2 in)
+  }
+  riser = extrude(riser_plan, riser_h)
+  // why: smooth inside corners where the ear pads join the fuse box seat, so the riser's outline flows instead of stepping
+  riser_waist = fillet(edges(riser, vertical, concave), 0.15 in)
+  // why: the riser's outer edge is rounded like the rest and its foot blends into the plate; done here, on its clean outline, before the ears and cuts break its edges up
+  riser_top = fillet(edges(riser.end, riser.sides), 0.04 in)
+  riser_foot = fillet(edges(riser.sides, plate.end, concave), 0.04 in)
+  // The front hold-down screws' counterbores carry on up through the riser, so their heads still seat on the same floor and a hex key reaches straight down
+  sketch hold_bore_plan on riser.end { hold_bores = repeat(circle(d: 8.5 mm), at: [[px, py_front], [-px, py_front]]) }
+  hold_bores = cut(hold_bore_plan, depth: riser_h + 0.1 in)
+  hold_bore_soft = fillet(edges(hold_bores.walls, riser.end), 0.02 in)
+
+  // Each ear is round at the pivot and slopes back along the riser behind the strap
+  sketch ear_plan on yz(lx - ear_out) {
+    ear_round = circle(d: 0.8 in, center: [ly, pz])
+    ear_web = polygon([[ly - 0.4 in, lid_t], [ly + 1.3 in, lid_t], [ly + 1.3 in, rz + 0.3 in], [ly + 0.6 in, pz + 0.3 in], [ly + 0.16 in, pz + 0.33 in], [ly - 0.4 in, pz]])
+    ear = ear_round + ear_web
+  }
+  ear_block = extrude(ear_plan, ear_out + ear_out_o)
+  // Slot between the ears for the strap's eye; its back wall is round so the strap can flip up past vertical
+  // why: the latch's rubber loop is 0.7 in round on a pivot only 0.36 in up, so it would hit the riser without this gap; it stops 0.42 in behind the pin, just past the loop's swing, so the rest of the bracket stays solid
+  // why: the riser's front band starts 0.15 in behind the ears' front so no thin sliver of riser is left in front of or between them
+  sketch strap_slot_plan on xy(lid_t) { strap_slot = rect(2 * ear_in, 1.42 in, center: [lx, ly - 0.29 in], corner: 0.08 in) }
+  // why: down to the lid's top so the strap's eye clears it on the lowered pivot
+  strap_slot = cut(strap_slot_plan, depth: 0.9 in, from: -0.9 in)
+  // Round every outside edge of the ears, the same 0.03 in as the rest of the case
+  ear_soft = fillet(edges(ear_block.start + ear_block.end, ear_block.sides), 0.03 in)
+  // Rounded roots where the ears grow out of the riser, so the pull has no sharp corner to start a crack at
+  // why: the person found the separate teepee flares looked wrong and the inner one crowded the fuse box; even round roots replace them
+  ear_roots = fillet(edges(ear_block.sides, riser.end, concave), 0.02 in)
+  // Pivot rod's bore through both ears, drilled in from the outer ear and stopping short of the inner ear's far side
+  // why: the closed end keeps the rod from walking in toward the fuse box; the open end is where it is driven in
+  // why: the person dropped the bronze sleeves; the 3/16 in stainless rod runs straight in the ASA, so the bore prints a little under size and is reamed or drilled to 3/16 in by hand for a running fit
+  sketch bore_plan on yz(lx + ear_out_o) { bore = circle(d: 0.19 in, center: [ly, pz]) }
+  bore = cut(bore_plan, depth: ear_out + ear_out_o - 0.05 in)
+  // Pin cap: a small round plate screwed flat on the outer ear's face over the bore keeps the rod from walking out, like the hinge rods' plates
+  // why: its screw hole goes through both ears so it can be drilled out and bolted if the insert ever strips; it sits back and down from the rod, under the strap's eye
+  let cap_drop = 0.36 in
+  // why: level, straight back from the rod, so the cap plate's lower edge stays above the full-width riser beside the ear and lifts straight out
+  let cdy = cap_drop
+  let cdz = 0 in
+  // Socket in the outer ear's face, the cap's own round-ended shape, so the cap sits flush, centred on the rod, and can't turn even if its screw loosens; if the rod pushes out it bears on the cap, which is held all round
+  // why: the person found the cap standing proud and not fitting its space, and asked for sockets that receive the caps so they can't move
+  let cap_sink = 0.12 in
+  sketch cap_socket_plan on yz(lx + ear_out_o) { cap_socket = slot(from: [ly, pz], to: [ly + cdy, pz - cdz], width: 0.36 in) }
+  cap_socket = cut(cap_socket_plan, depth: cap_sink)
+  // why: every small screw is now the same M4 x 12, so the cap takes an M4 heat-set insert, with a 3.3 mm pilot on through both ears to drill out for a nut if it ever strips
+  sketch cap_insert_plan on yz(lx + ear_out_o) { cap_insert = circle(d: 5.6 mm, center: [ly + cdy, pz - cdz]) }
+  cap_insert = cut(cap_insert_plan, depth: cap_sink + 9 mm)
+  sketch cap_pilot_plan on yz(lx + ear_out_o) { cap_pilot = circle(d: 3.3 mm, center: [ly + cdy, pz - cdz]) }
+  cap_pilot = cut(cap_pilot_plan, depth: ear_out + ear_out_o)
+  ears_left = mirror(ear_block + strap_slot + ear_roots + ear_soft + bore + cap_socket + cap_insert + cap_pilot, across: yz)
+
+  // Wires drop through here into the box
+  sketch opening_plan on riser.end { opening = rect(cut_len, cut_wid, corner: 0.15 in) }
+  opening = cut(opening_plan)
+
+  // Through-holes for the fuse box's four corner bolts; nuts go on from inside through the door
+  sketch slot_plan on riser.end {
+    slots = repeat(slot(from: [-0.04 in, 0], to: [0.04 in, 0], width: 0.22 in), at: mirrored([[slot_pitch / 2, slot_y / 2]], across: both))
+  }
+  bolt_slots = cut(slot_plan)
+
+  // why: the person wants everything rounded, nothing sharp: one family of rounds, 0.03 in on outside edges and 0.015 in on wire edges; seal faces, mating faces and print-bed faces stay sharp
+  edge_soft = fillet(edges(plate.end, plate.sides), 0.03 in)
+  // why: softened edges so the wire bundle can't chafe on the opening
+  opening_top = fillet(edges(opening.walls, riser.end), 0.04 in)
+  opening_bottom = fillet(edges(opening.walls, plate.start), 0.04 in)
+
+  // Peg holes for the vapour tab holder, which hangs under the lid's front edge behind the box's header, inside the door seal
+  // why: the first tab slot was cut into the lid's front edge, above the door, where it was open to the outside; the holder now sits inside the box where the shut door's inner lip covers its mouth
+  sketch holder_peg_plan on plate.start { holder_pegs = circle(d: 3.2 mm, center: [0.6 in, body.depth / 2 - body.wall - 0.01 in - 0.4075 in]) + circle(d: 3.2 mm, center: [-0.6 in, body.depth / 2 - body.wall - 0.01 in - 0.4075 in]) }
+  holder_pegs = cut(holder_peg_plan, depth: 4 mm)
+  frame holder_seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+
+  frame print_bed = place(plate.start, at: [0, 0])
+  frame hold_right = place(origin: [px, py_front, lid_t - 0.1 in], z: [0, 0, 1], x: [1, 0, 0])
+  frame hold_left = place(origin: [-px, py_front, lid_t - 0.1 in], z: [0, 0, 1], x: [1, 0, 0])
+
+  // Strap pivots: axis along the rod, x forward toward the door
+  frame pivot_right = place(origin: [lx, ly, pz], z: [1, 0, 0], x: [0, -1, 0])
+  frame pivot_left = place(origin: [-lx, ly, pz], z: [1, 0, 0], x: [0, -1, 0])
+  // Rod centres: each rod runs from the inner ear's blind end and ends 0.02 in inside its outer ear, under the pin cap; push it out from the inner end with a thin punch through the cap's pocket once the cap is off
+  // why: the rod now stops 0.01 in short of the cap's socket floor, so the cap is what holds it in
+  let rod_mid = lx + (ear_out_o - ear_out - cap_sink + 0.04 in) / 2
+  frame cap_right = place(origin: [lx + ear_out_o - cap_sink, ly, pz], z: [1, 0, 0], x: [0, 0, 1])
+  frame cap_left = place(origin: [-(lx + ear_out_o - cap_sink), ly, pz], z: [-1, 0, 0], x: [0, 0, -1])
+  frame cap_ins_right = place(origin: [lx + ear_out_o - cap_sink, ly + cdy, pz - cdz], z: [1, 0, 0], x: [0, 0, 1])
+  frame cap_ins_left = place(origin: [-(lx + ear_out_o - cap_sink), ly + cdy, pz - cdz], z: [-1, 0, 0], x: [0, 0, -1])
+  frame bush_in_right = place(origin: [lx - ear_in - ear_t / 2 + 0.02 in, ly, pz], z: [1, 0, 0], x: [0, 0, 1])
+  frame bush_out_right = place(origin: [lx + ear_in + (ear_t_o - cap_sink) / 2, ly, pz], z: [1, 0, 0], x: [0, 0, 1])
+  frame bush_in_left = place(origin: [-(lx - ear_in - ear_t / 2 + 0.02 in), ly, pz], z: [1, 0, 0], x: [0, 0, 1])
+  frame bush_out_left = place(origin: [-(lx + ear_in + (ear_t_o - cap_sink) / 2), ly, pz], z: [1, 0, 0], x: [0, 0, 1])
+  frame rod_right = place(origin: [rod_mid, ly, pz], z: [1, 0, 0], x: [0, 0, 1])
+  frame rod_left = place(origin: [-rod_mid, ly, pz], z: [1, 0, 0], x: [0, 0, 1])
+  frame bottom_seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame top_seat = place(origin: [0, 0, lid_t + riser_h], z: [0, 0, 1], x: [1, 0, 0])
+  frame back_screw_right = place(origin: [px, py_back, lid_t - 0.1 in], z: [0, 0, 1], x: [1, 0, 0])
+  frame back_screw_left = place(origin: [-px, py_back, lid_t - 0.1 in], z: [0, 0, 1], x: [1, 0, 0])
+}

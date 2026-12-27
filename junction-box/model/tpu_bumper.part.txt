@@ -1,0 +1,19 @@
+partdown 3
+part "Tip-back bumper" {
+  material "TPU 95A" (density: 1210 kg/m3, modulus: 26 MPa, yield: 8 MPa)
+  color "#1b1d20"
+  made by print(walls: 3, infill: 100)
+  // A soft mushroom bumper pushed through the back wall near each top corner: when the box is tipped back into the battery space, these land first, not the printed corners
+  // why: the person is ordering TPU and wants it on the soft parts that take knocks; TPU is fine here because it only takes brief bumps, not a constant squeeze
+  sketch head_plan on xy { head = circle(d: 0.5 in) }
+  head = extrude(head_plan, 0.2 in)
+  dome = fillet(edges(head.end, head.sides), 0.08 in)
+  sketch peg_plan on xy { peg = circle(d: 4 mm) }
+  peg = extrude(peg_plan, 5 mm, down: true)
+  // Barb that squeezes through the 4.2 mm hole and catches inside the wall
+  sketch barb_plan on xy(-4.2 mm) { barb = circle(d: 4.8 mm) }
+  barb = extrude(barb_plan, 0.8 mm, down: true)
+  barb_lead = chamfer(edges(barb.end, barb.sides), 0.3 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame print_bed = place(head.end, at: [0, 0])
+}

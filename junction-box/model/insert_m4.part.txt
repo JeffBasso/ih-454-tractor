@@ -1,0 +1,11 @@
+partdown 3
+part "M4 heat-set insert" {
+  bought
+  designation "M4 x 8.1 mm brass heat-set insert, for a 5.6 mm hole"
+  material "Brass"
+  color "#c9a44c"
+  // Pressed in hot with a soldering iron, flush with the face; drawn at its hole size, with its thread as a plain bore
+  sketch body_plan on xy { ring = circle(d: 5.6 mm) - circle(d: 4 mm) }
+  body = extrude(body_plan, 8.1 mm, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

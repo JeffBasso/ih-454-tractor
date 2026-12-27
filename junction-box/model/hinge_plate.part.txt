@@ -1,0 +1,24 @@
+partdown 3
+part "Hinge pin retaining plate" {
+  material "ASA" (density: 1070 kg/m3)
+  color "#2f3237"
+  made by print(walls: 4, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+  // One plate over each end of both hinge rods, four the same, and a shorter one over each latch pivot rod. The rods sit just inside their end knuckles, and this plate closes the bore so a rod can't walk out under vibration
+  // why: the person asked for small screwed-on plates at all four rod ends, all alike
+  param plate_t = 0.12 in in 0.08..0.2 in "Plate thickness"
+  param drop = 0.36 in "Screw below the rod"
+  param tail = 0.05 in "Plate past the screw"
+  let span = drop + tail
+  // Drawn lying on its back: origin at the rod's centre on the knuckle's end face, up the plate is +y
+  // why: the person wants these to match the case: round-ended like the hinge knuckles, with the same soft edges
+  // why: widened so it takes the same M4 x 12 button-head screw as the rest of the box, so no M3 parts are needed
+  param plate_w = 0.34 in "Plate width"
+  sketch plate_plan on xy { plate = rect(plate_w, span, center: [0, -span / 2]) + circle(d: plate_w) + circle(d: plate_w, center: [0, -span]) }
+  plate = extrude(plate_plan, plate_t)
+  screw_hole = hole(plate.end, at: [[0, -drop]], d: 4.4 mm)
+  soft = fillet(edges(plate.end, plate.sides), 0.03 in)
+  frame print_bed = place(plate.start, at: [0, 0])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame screw = place(origin: [0, -drop, plate_t], z: [0, 0, 1], x: [1, 0, 0])
+}

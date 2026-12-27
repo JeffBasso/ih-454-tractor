@@ -1,0 +1,12 @@
+partdown 3
+part "Hinge pin" {
+  bought
+  designation "{d:in} stainless rod, {length:in} long"
+  material "316 stainless"
+  color "#b9bcc0"
+  param length = 11.4 in "Length"
+  param d = 0.125 in "Rod diameter"
+  sketch rod_plan on yz { rod = circle(d: d) }
+  rod = extrude(rod_plan, length, both: true)
+  frame axis_seat = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

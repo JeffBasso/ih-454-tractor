@@ -1,0 +1,451 @@
+{
+ "title": "Try it",
+ "show": "world",
+ "format": "4.160",
+ "physics": 8,
+ "place": "workbench",
+ "design": {
+  "fixed": true,
+  "flexible": [
+   "strap_right",
+   "strap_left",
+   "hold_right",
+   "hold_left"
+  ]
+ },
+ "joints": {
+  "door_hinge": {
+   "sound": "plain"
+  },
+  "tip_back": {
+   "sound": "plain"
+  },
+  "strap_right_pivot": {
+   "friction": "0.3 N\u00b7m"
+  },
+  "strap_left_pivot": {
+   "friction": "0.3 N\u00b7m"
+  }
+ },
+ "props": {
+  "battery": {
+   "at": [
+    "-290 mm",
+    "10 mm",
+    0
+   ],
+   "shapes": [
+    {
+     "box": [
+      "180 mm",
+      "170 mm",
+      "175 mm"
+     ],
+     "at": [
+      0,
+      0,
+      "87.5 mm"
+     ],
+     "round": "4 mm",
+     "color": "#2b2f36"
+    },
+    {
+     "box": [
+      "184 mm",
+      "174 mm",
+      "12 mm"
+     ],
+     "at": [
+      0,
+      0,
+      "170 mm"
+     ],
+     "round": "3 mm",
+     "color": "#1d2026"
+    },
+    {
+     "cylinder": [
+      "18 mm",
+      "18 mm"
+     ],
+     "at": [
+      "-55 mm",
+      "-50 mm",
+      "185 mm"
+     ],
+     "color": "#c8442e",
+     "finish": "metal"
+    },
+    {
+     "cylinder": [
+      "18 mm",
+      "18 mm"
+     ],
+     "at": [
+      "55 mm",
+      "-50 mm",
+      "185 mm"
+     ],
+     "color": "#9aa0a8",
+     "finish": "metal"
+    }
+   ]
+  },
+  "wrench": {
+   "model": "wrench",
+   "at": [
+    "270 mm",
+    "-120 mm",
+    0
+   ],
+   "turn": [
+    0,
+    0,
+    "30 deg"
+   ]
+  },
+  "screwdriver": {
+   "model": "screwdriver",
+   "at": [
+    "200 mm",
+    "-230 mm",
+    0
+   ],
+   "turn": [
+    0,
+    0,
+    "-15 deg"
+   ]
+  }
+ },
+ "grips": {
+  "door": {
+   "kind": "edge",
+   "at": [
+    0,
+    "-67 mm",
+    "70 mm"
+   ],
+   "from": [
+    0,
+    -1,
+    0.4
+   ],
+   "thumb": [
+    0,
+    -1,
+    0
+   ]
+  },
+  "lid": {
+   "kind": "edge",
+   "at": [
+    0,
+    "-52 mm",
+    "6 mm"
+   ],
+   "from": [
+    0,
+    -0.4,
+    1
+   ],
+   "thumb": [
+    0,
+    -1,
+    0
+   ]
+  },
+  "strap_right": {
+   "kind": "pinch",
+   "at": [
+    "strap_right.reach + 0.9 in",
+    0,
+    0
+   ],
+   "from": [
+    0.6,
+    0,
+    1
+   ],
+   "thumb": [
+    0,
+    0,
+    1
+   ]
+  },
+  "strap_left": {
+   "kind": "pinch",
+   "at": [
+    "strap_left.reach + 0.9 in",
+    0,
+    0
+   ],
+   "from": [
+    0.6,
+    0,
+    1
+   ],
+   "thumb": [
+    0,
+    0,
+    1
+   ]
+  }
+ },
+ "camera": {
+  "from": [
+   "25 deg",
+   "12 deg"
+  ],
+  "at": [
+   0,
+   "-20 mm",
+   "85 mm"
+  ],
+  "span": "760 mm"
+ },
+ "scenes": [
+  {
+   "title": "Unlatch and open",
+   "duration": "15.4 s",
+   "expect": [
+    "design stays upright",
+    "joint of door_hinge under 5 deg",
+    "joint of strap_right_pivot under 5 deg",
+    "joint of strap_left_pivot under 5 deg",
+    "joint of tip_back under 2 deg"
+   ],
+   "steps": [
+    {
+     "t": "0.4 s",
+     "for": "0.4 s",
+     "change": "strap_right",
+     "scale": [
+      1.12,
+      1,
+      1
+     ],
+     "button": "Unlatch and open"
+    },
+    {
+     "t": "0.9 s",
+     "for": "1 s",
+     "drive": "strap_right_pivot",
+     "to": "-100 deg",
+     "grip": "strap_right"
+    },
+    {
+     "t": "2.0 s",
+     "for": "0.3 s",
+     "change": "strap_right",
+     "scale": 1
+    },
+    {
+     "t": "2.6 s",
+     "for": "0.4 s",
+     "change": "strap_left",
+     "scale": [
+      1.12,
+      1,
+      1
+     ]
+    },
+    {
+     "t": "3.1 s",
+     "for": "1 s",
+     "drive": "strap_left_pivot",
+     "to": "-100 deg",
+     "grip": "strap_left"
+    },
+    {
+     "t": "4.2 s",
+     "for": "0.3 s",
+     "change": "strap_left",
+     "scale": 1
+    },
+    {
+     "t": "4.9 s",
+     "for": "1.6 s",
+     "drive": "door_hinge",
+     "to": "86 deg",
+     "grip": "door"
+    },
+    {
+     "t": "6.8 s",
+     "camera": {
+      "from": [
+       "15 deg",
+       "22 deg"
+      ],
+      "at": [
+       0,
+       "-90 mm",
+       "50 mm"
+      ],
+      "span": "560 mm"
+     },
+     "for": "1 s"
+    },
+    {
+     "t": "8.4 s",
+     "for": "1.4 s",
+     "drive": "door_hinge",
+     "to": "0 deg",
+     "grip": "door",
+     "button": "Close and latch"
+    },
+    {
+     "t": "10.2 s",
+     "for": "0.9 s",
+     "drive": "strap_right_pivot",
+     "to": "-8 deg",
+     "grip": "strap_right"
+    },
+    {
+     "t": "11.1 s",
+     "for": "0.3 s",
+     "change": "strap_right",
+     "scale": [
+      1.12,
+      1,
+      1
+     ]
+    },
+    {
+     "t": "11.5 s",
+     "for": "0.5 s",
+     "drive": "strap_right_pivot",
+     "to": "2.4 deg",
+     "grip": "strap_right"
+    },
+    {
+     "t": "12.1 s",
+     "for": "0.3 s",
+     "change": "strap_right",
+     "scale": 1
+    },
+    {
+     "t": "12.6 s",
+     "for": "0.9 s",
+     "drive": "strap_left_pivot",
+     "to": "-8 deg",
+     "grip": "strap_left"
+    },
+    {
+     "t": "13.5 s",
+     "for": "0.3 s",
+     "change": "strap_left",
+     "scale": [
+      1.12,
+      1,
+      1
+     ]
+    },
+    {
+     "t": "13.9 s",
+     "for": "0.5 s",
+     "drive": "strap_left_pivot",
+     "to": "2.4 deg",
+     "grip": "strap_left"
+    },
+    {
+     "t": "14.5 s",
+     "for": "0.3 s",
+     "change": "strap_left",
+     "scale": 1
+    }
+   ],
+   "joints": {
+    "tip_back": {
+     "friction": "30 N\u00b7m"
+    }
+   }
+  },
+  {
+   "title": "Tip it back for wiring",
+   "duration": "13.9 s",
+   "expect": [
+    "design stays upright",
+    "joint of tip_back under 5 deg",
+    "joint of door_hinge under 5 deg"
+   ],
+   "steps": [
+    {
+     "t": "0.4 s",
+     "for": "1 s",
+     "drive": "strap_right_pivot",
+     "to": "-100 deg",
+     "button": "Flip up the latches"
+    },
+    {
+     "t": "0.4 s",
+     "for": "1 s",
+     "drive": "strap_left_pivot",
+     "to": "-100 deg"
+    },
+    {
+     "t": "1.9 s",
+     "for": "1.4 s",
+     "drive": "door_hinge",
+     "to": "86 deg",
+     "grip": "door",
+     "button": "Lay the door flat"
+    },
+    {
+     "t": "3.6 s",
+     "for": "2 s",
+     "drive": "tip_back",
+     "to": "88 deg",
+     "grip": "lid",
+     "button": "Tip it back"
+    },
+    {
+     "t": "6.0 s",
+     "camera": {
+      "from": [
+       "35 deg",
+       "40 deg"
+      ],
+      "at": [
+       0,
+       "60 mm",
+       "60 mm"
+      ],
+      "span": "620 mm"
+     },
+     "for": "1 s"
+    },
+    {
+     "t": "7.8 s",
+     "for": "2 s",
+     "drive": "tip_back",
+     "to": "0 deg",
+     "grip": "lid",
+     "button": "Stand it up"
+    },
+    {
+     "t": "10.2 s",
+     "for": "1.3 s",
+     "drive": "door_hinge",
+     "to": "0 deg",
+     "grip": "door",
+     "button": "Close the door"
+    },
+    {
+     "t": "12.1 s",
+     "for": "1 s",
+     "drive": "strap_right_pivot",
+     "to": "2.4 deg",
+     "button": "Latch it"
+    },
+    {
+     "t": "12.1 s",
+     "for": "1 s",
+     "drive": "strap_left_pivot",
+     "to": "2.4 deg"
+    }
+   ]
+  }
+ ],
+ "result": "simulated"
+}

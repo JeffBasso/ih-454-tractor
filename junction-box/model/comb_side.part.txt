@@ -1,0 +1,86 @@
+partdown 3
+part "Side wire comb" {
+  material "ASA" (density: 1070 kg/m3)
+  color "#5b6068"
+  made by print(walls: 4, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+
+  // why: sits in the end wall with its fingers running front to back, open toward the back, so wires go in level by level and fan out
+  // why: 0.02 in narrower than the 1.15 in slot so the printed comb slides past the slot's front edge
+  param width = 1.13 in "Comb width (fits the side slot)"
+  param tall = 2.1 in "Height from sill to box rim"
+  param thick = 0.3 in "Comb thickness"
+  param spine = 0.3 in "Solid front edge the fingers hang from"
+  param w14 = 0.13 in "Gap for 14 AWG"
+  param w8 = 0.24 in "Gap for 8-10 AWG"
+  param wb = 0.4 in "Gap for a small bundle"
+  // why: the person worried thin fingers would snap off, so they are thicker, root-filleted, and their tips sit in the keeper's groove so each finger is held at both ends
+  param tine = 0.14 in "Finger thickness"
+  param tip = 0.1 in "Finger tips that sit in the keeper groove"
+  param lap = 0.11 in "Flange lap over the wall beside the slot"
+  param flange_h = 1.25 in "Inside flange height, below the pillar"
+  param base_t = 0.12 in "Bottom finger, resting on the sill"
+  let reach = width - spine
+  // Gap heights, bottom to top: bundle, two 8-10 AWG, two 14 AWG
+  let z1 = base_t + wb / 2
+  let z2 = base_t + wb + tine + w8 / 2
+  let z3 = z2 + w8 + tine
+  let z4 = z3 + w8 / 2 + tine + w14 / 2
+  let z5 = z4 + w14 + tine
+  let gc = width / 2 - reach / 2 + 0.08 in
+  let gl = reach + 0.16 in
+
+  // Comb plate: horizontal fingers from the front spine, each gap open at the back edge
+  sketch plate_plan on yz(-thick) {
+    gaps = rect(gl, wb, center: [gc, z1], corner: 0.03 in) + rect(gl, w8, center: [gc, z2], corner: 0.03 in) + rect(gl, w8, center: [gc, z3], corner: 0.03 in) + rect(gl, w14, center: [gc, z4], corner: 0.03 in) + rect(gl, w14, center: [gc, z5], corner: 0.03 in)
+    plate = rect(width + tip, tall, center: [tip / 2, tall / 2]) - gaps
+  }
+  plate = extrude(plate_plan, thick)
+
+  // Silicone gasket inside the fingers: the fingers face out and guard it, and it seals round each wire behind them
+  // why: the person wants the strong fingers on the outside and the rubber behind them, so the plate is split by a pocket into outer fingers and an inner jaw, joined by solid bands along the top and bottom
+  param wall_t = 0.14 in "Box wall thickness"
+  param gasket_gap = 1.1 mm "Gasket pocket depth (1/16 in silicone squeezed about 30%)"
+  let jaw_front = -wall_t - gasket_gap
+  // why: open at the front and back ends, so the gasket slides in from the back and runs on into the keeper
+  sketch pocket_plan on yz(-wall_t) { pocket = rect(width + tip + 0.04 in, tall - 0.35 in, center: [tip / 2, 0.1 in + (tall - 0.35 in) / 2]) }
+  pocket = cut(pocket_plan, depth: gasket_gap)
+  // Jaw wing inside the wall ahead of the slot: presses the gasket's front strip flat onto the wall's inside face
+  // why: stops 0.025 in short of the front pillar
+  sketch wing_plan on yz(-thick) { wing = rect(lap + 0.05 in, tall, center: [-width / 2 - lap / 2 + 0.025 in, tall / 2]) }
+  wing = extrude(wing_plan, thick + jaw_front)
+  // Pegs on the jaw wing hold the gasket in line as the comb drops in, and seat in shallow dimples in the wall's inside face, so it can't creep; no glue
+  // why: the person wants no glue on the gaskets: the gasket hangs on these pegs through matching holes
+  sketch peg_plan on yz(jaw_front) { pegs = circle(d: 2 mm, center: [-0.57 in, 0.5 in]) + circle(d: 2 mm, center: [-0.57 in, 1.5 in]) }
+  pegs = extrude(peg_plan, gasket_gap + 0.6 mm)
+  // Outer flange laps the wall's outside face ahead of the slot; with the jaw wing it clamps the wall and the gasket between them
+  // why: the person wanted the end wall to read as one flat, even frame: this flange now matches the keeper's cover plate opposite it, the same height, the same 0.1 in corners and the same lap past the slot, and it covers the comb's solid spine, stopping 0.03 in short of the finger gaps so their rounds run clean
+  param face_lap = 0.51 in "Outer flange reach in front of the comb, so it is as wide as the keeper cover opposite"
+  // why: the person wanted the top of the frame cleaned up to match the bottom: a bar along the top joins this flange to the keeper's cover, over the comb's solid top band, just above the top finger gap
+  let top_bar_bot = z5 + w14 / 2 + 0.02 in
+  sketch out_flange_plan on yz { out_flange = rect(face_lap + spine - 0.03 in, tall - 0.12 in, center: [-width / 2 + (spine - 0.03 in - face_lap) / 2, 0.12 in + (tall - 0.12 in) / 2], corner: 0.1 in) + rect(width - spine + 0.03 in + 0.15 in, tall - top_bar_bot, center: [(spine - 0.03 in - 0.15 in) / 2 - 0.005 in, (top_bar_bot + tall) / 2], corner: 0.1 in) }
+  out_flange = extrude(out_flange_plan, 0.06 in)
+  // Drip lip outside the wall along the bottom: laps down over the outside of the sill so water sheds down and off instead of running in
+  // why: the person asked for the bottom to clamp over like the vertical flanges, so water always sheds down and off
+  param drip_h = 0.25 in "Drip lip drop below the sill"
+  // why: stops 0.01 in short of the keeper strip so the two printed lips do not rub
+  // why: the top slopes down and out so water runs off, drawn sloped rather than bevelled after, so the finger rounds meet it cleanly
+  // why: runs the full width of the flange above it, so the bottom of the frame is one even bar with the keeper's
+  sketch drip_plan on xz((face_lap - 0.015 in) / 2) { drip = polygon([[0, -drip_h], [0.08 in, -drip_h], [0.08 in, 0.05 in], [0.03 in, 0.1 in], [0, 0.1 in]]) }
+  drip = extrude(drip_plan, width + face_lap + 0.015 in, both: true)
+  // why: wires slide along these finger edges, so they're softened against chafing
+  soft_fingers = fillet(edges(plate.start + plate.end, plate.sides), 0.015 in)
+  // why: the person wants no square corners on the outside: the flange's and drip lip's outer edges are rounded to match
+  flange_soft = fillet(edges(out_flange.end, out_flange.sides) + edges(drip.start + drip.end, drip.sides), 0.02 in)
+
+  // Bar inside the wall with one ear that sits on the front pillar
+  sketch bar_plan on xy(tall - 0.25 in) { bar = rect(0.56 in, width / 2 + 0.45 in, center: [-0.42 in, -width / 4 - 0.225 in], corner: 0.06 in) }
+  bar = extrude(bar_plan, 0.25 in)
+  // M4 screw down into the front pillar's heat-set insert, head sunk so it clears the lid above
+  ear_hole = hole(bar.end, at: [[-0.5 in, -width / 2 - 0.285 in]], d: 4.4 mm, counterbore_d: 8.6 mm, counterbore_depth: 3.4 mm)
+
+  frame screw = place(origin: [-0.5 in, -width / 2 - 0.285 in, tall - 3.4 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame gasket_seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(plate.start, at: [0, 0])
+}

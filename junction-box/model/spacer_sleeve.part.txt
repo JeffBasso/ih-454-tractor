@@ -1,0 +1,15 @@
+partdown 3
+part "Bolt spacer sleeve" {
+  material "ASA" (density: 1070 kg/m3)
+  color "#4a4f56"
+  made by print(walls: 4, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+  // why: every through-bolt is the same M5 x 35 so it can be bought in bulk; where that's longer than the joint, this sleeve takes up the extra under the washer and nut, so the bolt end finishes about flush with the lock nut
+  param length = 10 mm in 3..20 mm "Sleeve length"
+  param gap = 0 mm "Gap to the face it sits on"
+  sketch ring_plan on xy { ring = circle(d: 10 mm) - circle(d: 5.3 mm) }
+  ring = extrude(ring_plan, length)
+  soft = fillet(edges(ring.start + ring.end, ring.sides), 0.4 mm)
+  frame seat = place(origin: [0, 0, -gap], z: [0, 0, -1], x: [1, 0, 0])
+  frame print_bed = place(ring.start, at: [0, 0])
+}
