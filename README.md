@@ -8,6 +8,8 @@ Restoration work on a 1973 International Harvester 454 (C-157 gas engine, 12 V n
 
 **Video:** [IH454 junction box.mp4](junction-box/media/IH454%20junction%20box.mp4) (27 s, 1080p)
 
+**Assembly video:** [IH454 junction box assembly.mp4](junction-box/media/IH454%20junction%20box%20assembly.mp4) (about 74 s, 1080p). All 22 steps of the [build guide](junction-box/BUILD.md), in order, numbered to match.
+
 A sealed, 3D-printed electrical junction box that sits in the battery bay, beside the battery. The fuse/relay box mounts on the lid. Inside there are two terminal strips on a centre rail. A drop-down door has a rack for 36 spare fuses and is held shut by two rubber T-handle latches. With the latches undone, the whole shell tips back on a hinge so you can work on the wiring. Wires come in through slotted combs with silicone gaskets, and the door and base seal with O-ring cord. It's about 11.5 × 4.3 × 3 in, plus the lid.
 
 - **Build guide:** [junction-box/BUILD.md](junction-box/BUILD.md): parts list, tools and all 22 assembly steps

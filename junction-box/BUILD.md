@@ -76,6 +76,8 @@ STL and STEP files for each are in [`exports/`](exports/); a five-plate Bambu St
 
 ## Put it together
 
+Watch it first: [assembly video](media/IH454%20junction%20box%20assembly.mp4) (about 74 s). Its captions use the same step numbers and titles as below.
+
 ### 1. Press in the base inserts
 
 Press an M4 insert into each hole near the base's front corners, flush with the top.  
