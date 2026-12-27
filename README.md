@@ -37,7 +37,7 @@ The full list with quantities is in [BUILD.md](junction-box/BUILD.md).
 ### Print notes
 
 - **Material:** ASA for the box; about 1.1 kg in total, plus supports. TPU 95A for the bumpers and door pads, about 3 g.
-- **Walls and infill:** set for each part in the 3MF. Most structural parts use 4 walls.
+- **Walls and infill:** most structural parts use 4 walls. Plates are built by the slicer from the STLs; see junction-box/print/README.md.
 - **Orientation:** every part is laid on a chosen face. The door prints standing on its end, so the latch pull runs along the layers; use a brim.
 - **Supports:** tree supports for the base, shell, door, combs and keepers.
 - **Before printing:** check the fuse box's bolt holes against the lid. Measure your actual latches before you print the door, because the catch is sized from a drawing.
