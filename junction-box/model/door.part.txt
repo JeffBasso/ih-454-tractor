@@ -19,9 +19,11 @@ part "Front door" {
   let zc = (z0 + zt) / 2
 
   // Door panel that closes the open front
-  // why: the person found the door hanging past the box's sides; it is now 0.5 mm in from the box's sides each way, so its rounded edges sit inside the box's
-  sketch panel_plan on xz(-yf) { panel = rect(body.length - 1 mm, zt - z0, center: [0, (z0 + zt) / 2], corner: 0.15 in) }
+  // why: the person found the door running over the box's rounded front corners; the box's front corners are square now, the door is exactly as wide as the box, and the door's outer side edges carry the 0.14 in round so the corner still looks rounded from above
+  sketch panel_plan on xz(-yf) { panel = rect(body.length, zt - z0, center: [0, (z0 + zt) / 2], corner: 0.15 in) }
   panel = extrude(panel_plan, door_t)
+  // why: the round runs on all the way round the door's outer face, so its edge reads as one soft border
+  panel_round = fillet(edges(panel.end, panel.side(left) + panel.side(right)), 3.5 mm)
 
   // why: this lip drops inside the opening to keep dust out and locate the door
   sketch lip_plan on xz(-yf) {
@@ -42,18 +44,19 @@ part "Front door" {
   let gb = -0.02 in
   let gt = body.height - 0.15 in
   // why: 3.6 mm wide by 2.4 mm deep for the 1/8 in cord, about 25% squeeze with room to spread (3.2 mm wide was overfilled); raised a little so the wall under the bottom run stays printable
-  sketch seal_plan on xz(-yf) {
-    seal = rect(2 * gx + 3.6 mm, gt - gb + 3.6 mm, center: [0, (gb + gt) / 2], corner: 2.3 mm) - rect(2 * gx - 3.6 mm, gt - gb - 3.6 mm, center: [0, (gb + gt) / 2], corner: 0.3 mm)
-  }
-  seal_groove = cut(seal_plan, depth: 2.4 mm, both: true)
 
   // Rack that holds spare ATO/ATC blade fuses, blades in
   sketch rack_plan on xz(-yf) { rack = rect(rack_w, 2.2 in, center: [0, zc], corner: 0.1 in) }
   rack = extrude(rack_plan, 0.32 in, down: true)
+  // why: the person found the pockets loose; an ATO/ATC fuse is 19.1 x 5.1 mm with two 0.65 mm blades, 4.1 mm wide, 14.5 mm across, 6.5 mm long, so each pocket is a snug seat for the body and two narrow slots for the blades
   sketch pocket_plan on xz(-yf) {
-    pockets = repeat(rect(5.6 mm, 19.6 mm), at: grid(center: [0, zc], count: [fuse_cols, 2], step: [fuse_pitch, 1.05 in]))
+    pockets = repeat(rect(5.4 mm, 19.4 mm), at: grid(center: [0, zc], count: [fuse_cols, 2], step: [fuse_pitch, 1.05 in]))
   }
-  pockets = cut(pocket_plan, depth: 0.28 in, from: 0.04 in)
+  pockets = cut(pocket_plan, depth: 3 mm, from: 0.32 in - 3 mm)
+  sketch blade_slot_plan on xz(-(yf - 1.5 mm)) {
+    blade_slots = repeat(rect(1 mm, 4.6 mm), at: grid(center: [0, zc - 0.525 in - 5.2 mm], count: [fuse_cols, 1], step: [fuse_pitch, 1 mm])) + repeat(rect(1 mm, 4.6 mm), at: grid(center: [0, zc - 0.525 in + 5.2 mm], count: [fuse_cols, 1], step: [fuse_pitch, 1 mm])) + repeat(rect(1 mm, 4.6 mm), at: grid(center: [0, zc + 0.525 in - 5.2 mm], count: [fuse_cols, 1], step: [fuse_pitch, 1 mm])) + repeat(rect(1 mm, 4.6 mm), at: grid(center: [0, zc + 0.525 in + 5.2 mm], count: [fuse_cols, 1], step: [fuse_pitch, 1 mm]))
+  }
+  blade_slots = cut(blade_slot_plan, depth: 1.5 mm + 0.32 in - 3 mm)
   // Grooves for the silicone bands that hold the fuses in
   sketch band_plan on xz(-yf) {
     bands = rect(rack_w + 0.2 in, 0.12 in, center: [0, zc - 0.525 in]) + rect(rack_w + 0.2 in, 0.12 in, center: [0, zc + 0.525 in])
@@ -118,7 +121,6 @@ part "Front door" {
   sketch pad_hole_plan on xz(-(yf - ramp_out)) { pad_holes = repeat(circle(d: 2.6 mm), at: [[cx - 0.5 in, body.height - 0.22 in], [cx + 0.5 in, body.height - 0.22 in], [-cx - 0.5 in, body.height - 0.22 in], [-cx + 0.5 in, body.height - 0.22 in]]) }
   pad_holes = cut(pad_hole_plan, depth: 3.5 mm)
   // why: the person wants everything rounded, nothing sharp: one family of rounds, 0.03 in on outside edges and 0.015 in on wire edges; seal faces, mating faces and print-bed faces stay sharp
-  outer_soft = fillet(edges(panel.end, panel.sides), 0.03 in)
   knuckle_roots = fillet(edges(panel.end, knuckle + second_knuckle, concave), 0.08 in)
   // Every edge the strap or T-handle can touch is rounded, the same on both cheeks of both catches, so nothing chafes the rubber
   // why: the person wants everything rounded, nothing sharp
@@ -140,6 +142,12 @@ part "Front door" {
   shoulder_soft = fillet(edges(shoulders.walls, catches.end), 0.03 in)
   // why: the wings' back edges get the same 0.03 in round as their front, so each wing reads the same from every side
   backer_soft = fillet(edges(backers.end, backers.sides + shoulders.walls), 0.03 in)
+  // why: cut last, after the catches and their backers, which had filled the groove's top run behind each catch; now it runs unbroken all the way round
+  // why: the groove was only cut half as deep as meant (1.2 mm); drawn 2.4 mm out in the door and cut back to its inside face, it is the full 2.4 mm
+  sketch seal_plan on xz(-(yf - 2.4 mm)) {
+    seal = rect(2 * gx + 3.6 mm, gt - gb + 3.6 mm, center: [0, (gb + gt) / 2], corner: 2.3 mm) - rect(2 * gx - 3.6 mm, gt - gb - 3.6 mm, center: [0, (gb + gt) / 2], corner: 0.3 mm)
+  }
+  seal_groove = cut(seal_plan, depth: 2.4 mm)
 
   // why: printed standing on its end, so the strap's pull on each catch and ramp runs along the layers instead of peeling them apart (face-down it failed its strength test)
   frame print_bed = place(origin: [-(body.length + 2 mm) / 2, yf, zc], z: [-1, 0, 0], x: [0, 0, 1])

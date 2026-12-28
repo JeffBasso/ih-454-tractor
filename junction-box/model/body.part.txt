@@ -27,7 +27,8 @@ part "Junction box body" {
   let yb = depth / 2 + 0.2 in + back_ext
 
   // Outer block of the box
-  sketch block_plan on xy { outline = rect(length, depth, corner: 0.18 in) }
+  // why: the person saw the door running past the rounded front corners; the front corners are square now and the door's own outer edges carry the round
+  sketch block_plan on xy { outline = rect(length, depth, corner: 0.18 in) + rect(length, 0.4 in, center: [0, -depth / 2 + 0.2 in]) }
   block = extrude(block_plan, height)
 
   // why: the front is open; the hinged door closes it, so the cavity runs out through the front
