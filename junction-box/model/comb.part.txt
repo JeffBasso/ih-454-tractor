@@ -59,6 +59,12 @@ part "Wire comb" {
   soft_fingers = fillet(edges(plate.start + plate.end, plate.sides), 0.015 in)
   // why: the person wants no square corners on the outside: the flanges' and drip lip's outer edges are rounded to match
   flange_soft = fillet(edges(out_flanges.end, out_flanges.sides) + edges(drip.start + drip.end, drip.sides), 0.02 in)
+  // why: the person wanted the back frame to match the end walls: outside corners rounded 0.1 in, top of each flange and bottom of the drip lip, while the inside corners stay square
+  let fy = width / 2 + lap
+  sketch frame_round_plan on yz {
+    frame_rounds = rect(0.1 in, 0.1 in, center: [fy - 0.05 in, tall - 0.05 in]) - circle(d: 0.2 in, center: [fy - 0.1 in, tall - 0.1 in]) + rect(0.1 in, 0.1 in, center: [-fy + 0.05 in, tall - 0.05 in]) - circle(d: 0.2 in, center: [-fy + 0.1 in, tall - 0.1 in]) + rect(0.1 in, 0.1 in, center: [fy - 0.05 in, -drip_h + 0.05 in]) - circle(d: 0.2 in, center: [fy - 0.1 in, -drip_h + 0.1 in]) + rect(0.1 in, 0.1 in, center: [-fy + 0.05 in, -drip_h + 0.05 in]) - circle(d: 0.2 in, center: [-fy + 0.1 in, -drip_h + 0.1 in])
+  }
+  frame_rounds = cut(frame_round_plan, depth: 0.1 in, both: true)
 
   // Bar inside the wall with two ears that sit on the box's pillars
   sketch bar_plan on xy(tall - 0.25 in) { bar = rect(0.56 in, width + 1.1 in, center: [-0.42 in, 0], corner: 0.06 in) }

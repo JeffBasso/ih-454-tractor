@@ -39,6 +39,9 @@ part "Side comb keeper" {
   // why: runs the full width of the cover plate above it, so the bottom of the frame is one even bar with the comb's
   sketch drip_plan on xz(-(cover_back - (gap - 0.03 in) / 2) / 2) { drip = polygon([[0, -drip_h], [0.08 in, -drip_h], [0.08 in, 0.05 in], [0.03 in, 0.1 in], [0, 0.1 in]]) }
   drip = extrude(drip_plan, cover_back + (gap - 0.03 in) / 2, both: true)
+  // why: the person wanted the frame's bottom outside corner rounded like its top, 0.1 in
+  sketch drip_round_plan on yz { drip_round = rect(0.1 in, 0.1 in, center: [cover_back - 0.05 in, -drip_h + 0.05 in]) - circle(d: 0.2 in, center: [cover_back - 0.1 in, -drip_h + 0.1 in]) }
+  drip_round = cut(drip_round_plan, depth: 0.1 in, both: true)
   // Cover plate outside the wall: spans the whole keeper and runs back to where the box's corner starts to round, so it reads as one clean cover instead of a small strip
   // why: the person asked for the keeper to cover the whole rounded section, not show as a small bump
   // why: it starts just above the drip lips so it doesn't sit on them, and stops 0.02 in short of the corner's round

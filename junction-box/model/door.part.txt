@@ -37,10 +37,11 @@ part "Front door" {
   // why: kept in from the door's edges so the groove leaves a printable wall outside it
   let gx = body.length / 2 - body.wall / 2 - 0.5 mm
   // why: the bottom seal run sits mostly on the base's front face while leaving a printable wall under its groove
-  let gb = -0.035 in
+  let gb = -0.02 in
   let gt = body.height - 0.15 in
+  // why: 4 mm wide by 2.4 mm deep for the 1/8 in cord, about 25% squeeze with room to spread (3.2 mm wide was overfilled); raised a little so the wall under the bottom run stays printable
   sketch seal_plan on xz(-yf) {
-    seal = rect(2 * gx + 3.2 mm, gt - gb + 3.2 mm, center: [0, (gb + gt) / 2], corner: 2.1 mm) - rect(2 * gx - 3.2 mm, gt - gb - 3.2 mm, center: [0, (gb + gt) / 2], corner: 0.3 mm)
+    seal = rect(2 * gx + 4 mm, gt - gb + 4 mm, center: [0, (gb + gt) / 2], corner: 2.5 mm) - rect(2 * gx - 4 mm, gt - gb - 4 mm, center: [0, (gb + gt) / 2], corner: 0.3 mm)
   }
   seal_groove = cut(seal_plan, depth: 2.4 mm, both: true)
 

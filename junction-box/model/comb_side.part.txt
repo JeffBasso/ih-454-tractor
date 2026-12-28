@@ -69,6 +69,10 @@ part "Side wire comb" {
   // why: runs the full width of the flange above it, so the bottom of the frame is one even bar with the keeper's
   sketch drip_plan on xz((face_lap - 0.015 in) / 2) { drip = polygon([[0, -drip_h], [0.08 in, -drip_h], [0.08 in, 0.05 in], [0.03 in, 0.1 in], [0, 0.1 in]]) }
   drip = extrude(drip_plan, width + face_lap + 0.015 in, both: true)
+  // why: the person wanted the frame's bottom outside corner rounded like its top, 0.1 in
+  let dy = -width / 2 - face_lap
+  sketch drip_round_plan on yz { drip_round = rect(0.1 in, 0.1 in, center: [dy + 0.05 in, -drip_h + 0.05 in]) - circle(d: 0.2 in, center: [dy + 0.1 in, -drip_h + 0.1 in]) }
+  drip_round = cut(drip_round_plan, depth: 0.1 in, both: true)
   // why: wires slide along these finger edges, so they're softened against chafing
   soft_fingers = fillet(edges(plate.start + plate.end, plate.sides), 0.015 in)
   // why: the person wants no square corners on the outside: the flange's and drip lip's outer edges are rounded to match

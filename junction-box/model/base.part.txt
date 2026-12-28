@@ -16,14 +16,17 @@ part "Hinged base" {
 
   // Solid plate, like the fuse box's own flange
   // why: the plate runs body.back_ext past the shell's back wall, so the wall sits on flat top and the slope starts behind it; the front can't move, the door seals on that face
-  sketch plate_plan on xy(-raise) { plate = rect(body.length + 2 * ext, body.depth + body.back_ext, center: [0, body.back_ext / 2], corner: 0.18 in) }
+  // why: square front corners, so the end slopes run straight out to the front face with no notch at the corner
+  sketch plate_plan on xy(-raise) { plate = rect(body.length + 2 * ext, body.depth + body.back_ext, center: [0, body.back_ext / 2], corner: 0.18 in) + rect(body.length + 2 * ext, 0.4 in, center: [0, -body.depth / 2 + 0.2 in]) }
   plate = extrude(plate_plan, raise)
   // why: the outer top edges slope down and out so water sheds away from the joint
   // The front edge stays square: the door's bottom seal presses on the base's front face there
   shed = chamfer(edges(plate.end, plate.sides), 0.1 in)
-  // why: the person found the shell's front corners hanging over the slope; the front stays square under the door, so fill the slope back in along the front, out to where the corner rounds begin
-  sketch front_fill_plan on xy(-0.1 in) { front_fill = rect(body.length + 2 * ext - 0.36 in, 0.12 in, center: [0, -body.depth / 2 + 0.06 in]) }
-  front_fill = extrude(front_fill_plan, 0.1 in)
+  // why: the person found the shell's front corners hanging over the slope; the front stays square under the door, so fill the slope back in along the front, out to where the end slopes begin
+  // why: its ends slope at 45° like the end bevels, so the front corner shows one clean slope with no notch
+  let fe = body.length / 2 + ext
+  sketch front_fill_plan on xz(body.depth / 2 - 0.12 in) { front_fill = polygon([[-fe + 0.1 in, 0], [fe - 0.1 in, 0], [fe, -0.1 in], [-fe, -0.1 in]]) }
+  front_fill = extrude(front_fill_plan, 0.12 in)
 
   // Four tray bolts, heads sunk flush so the enclosure sits flat over them; reached with the enclosure tipped back
   // why: M5 now, the same bolt as the fuse box and strips, so one size is bought in bulk
@@ -54,8 +57,12 @@ part "Hinged base" {
   drain = hole(plate.end, at: [[0, -0.2 in]], d: drain_d)
 
   // Groove for the same 3 mm O-ring cord as the door, a U under the shell's back and end walls that ends under the front columns; the long front screws squeeze the shell down onto it, and the door seals the front
+  // why: the person saw the groove pinched where the front hold-down insert holes broke into its inner wall; the legs sit 0.04 in further out so the wall stays whole
+  let gi = 0.28 in
+  // why: 4 mm wide by 2.4 mm deep for the 1/8 in (3.2 mm) cord, about 25% squeeze with room for the cord to spread; at 3.2 mm wide it was overfilled
+  let gw = 4 mm
   sketch cord_plan on plate.end {
-    cord = rect(body.length - 0.36 in + 3.2 mm, body.depth - 0.36 in + 3.2 mm) - rect(body.length - 0.36 in - 3.2 mm, body.depth - 0.36 in - 3.2 mm) - rect(body.length - 2 * body.wall - 0.8 in, 0.3 in, center: [0, -body.depth / 2 + 0.18 in])
+    cord = rect(body.length - gi + gw, body.depth - gi + gw) - rect(body.length - gi - gw, body.depth - gi - gw) - rect(body.length - 2 * body.wall - 0.8 in, 0.3 in, center: [0, -body.depth / 2 + 0.18 in])
   }
   cord_groove = cut(cord_plan, depth: 2.4 mm)
 
