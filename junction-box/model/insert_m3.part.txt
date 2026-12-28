@@ -1,0 +1,12 @@
+partdown 3
+part "M3 heat-set insert, short" {
+  bought
+  // why: the lid is only 0.24 in thick, so the tab holder's inserts must be short enough to leave its top solid
+  designation "M3 x 4 mm brass heat-set insert, for a 4.0 mm hole"
+  material "Brass"
+  color "#c9a44c"
+  // Pressed in hot with a soldering iron, flush with the face; drawn at its hole size, with its thread as a plain bore
+  sketch body_plan on xy { ring = circle(d: 4.0 mm) - circle(d: 3 mm) }
+  body = extrude(body_plan, 4 mm, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

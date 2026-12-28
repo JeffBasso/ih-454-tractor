@@ -27,6 +27,10 @@ part "Front door" {
     lip = rect(body.length - 2 * body.wall - 0.05 in, body.height - 0.84 in, center: [0, (0.62 in + body.height - 0.22 in) / 2]) - rect(body.length - 2 * body.wall - 0.29 in, body.height - 1.08 in, center: [0, (0.62 in + body.height - 0.22 in) / 2])
   }
   lip = extrude(lip_plan, 0.12 in, down: true)
+  // why: the header is deeper now, so the vapour tab holder sits further back; the lip's top bar reaches back under the header to stay right in front of the holder's pockets
+  // why: only as wide as the holder, so it stays clear of the front columns at the ends
+  sketch lip_top_plan on xz(-yf) { lip_top = rect(3 in, 0.12 in, center: [0, body.height - 0.28 in]) }
+  lip_top = extrude(lip_top_plan, body.header_d - 0.02 in, down: true)
 
   // Groove for pressed-in 3 mm O-ring cord; its top and sides land on the body's header and end walls, its bottom on the base's front face, and the draw latches squeeze it
   // why: the person wants the front sealed tight
@@ -123,7 +127,8 @@ part "Front door" {
   cup_soft = fillet(edges(cups.walls, catches.end), 0.02 in)
   // Finger room: above the root, each catch steps in to a narrower head, so there is open air behind the grip's two wings instead of pockets with thin walls beside them
   // why: the person found the pull handles tight, then found the two finger pockets odd with thin walls left outside them; a clean shoulder gives more room and nothing thin
-  param head_w = 1.2 in in 1 in..1.6 in "Catch head width above the root"
+  // why: the strap-pull test came in at 2.34 against 3, so the prongs beside the slot are wider (0.33 in to 0.48 in each)
+  param head_w = 1.5 in in 1 in..1.6 in "Catch head width above the root"
   // why: the head starts just under the grip, so each prong keeps its full 2 in width at its root, where the hot test showed the layers starting to pull apart
   let head_bot = g_z - 0.3 in
   sketch shoulder_plan on xz(-(yf - catch_t)) { shoulders = repeat(rect(1 in, c_top + 0.3 in - head_bot, center: [head_w / 2 + 0.5 in, (head_bot + c_top + 0.3 in) / 2], corner: 0.1 in) + rect(1 in, c_top + 0.3 in - head_bot, center: [-(head_w / 2 + 0.5 in), (head_bot + c_top + 0.3 in) / 2], corner: 0.1 in), at: [[cx, 0], [-cx, 0]]) }

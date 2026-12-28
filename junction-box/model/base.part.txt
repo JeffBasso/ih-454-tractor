@@ -9,13 +9,14 @@ part "Hinged base" {
   // why: stays bolted to the tray; the enclosure above hinges on it and screws down into it, so the box can tip back for wiring
   param raise = 0.9 in in 0.3..1.2 in "Base height (lifts the door hinge clear of a tray lip)"
   param ext = 0.25 in in 0.15..0.5 in "Base past each end"
-  let yb = body.depth / 2 + 0.2 in
+  let yb = body.depth / 2 + 0.2 in + body.back_ext
   let zh = 0.18 in
   let hx = body.length / 2 - body.wall - 0.2 in
   let hy = -body.depth / 2 + 0.45 in
 
   // Solid plate, like the fuse box's own flange
-  sketch plate_plan on xy(-raise) { plate = rect(body.length + 2 * ext, body.depth, corner: 0.18 in) }
+  // why: the plate runs body.back_ext past the shell's back wall, so the wall sits on flat top and the slope starts behind it; the front can't move, the door seals on that face
+  sketch plate_plan on xy(-raise) { plate = rect(body.length + 2 * ext, body.depth + body.back_ext, center: [0, body.back_ext / 2], corner: 0.18 in) }
   plate = extrude(plate_plan, raise)
   // why: the outer top edges slope down and out so water sheds away from the joint
   // The front edge stays square: the door's bottom seal presses on the base's front face there
@@ -25,11 +26,7 @@ part "Hinged base" {
   // why: M5 now, the same bolt as the fuse box and strips, so one size is bought in bulk
   let tbx = body.length / 2 - body.wall - 0.8 in
   tray_bolts = hole(plate.end, at: mirrored([[tbx, 0.75 in]], across: both), d: 5.3 mm, counterbore_d: 0.55 in, counterbore_depth: 0.22 in)
-  // Centring collar under each tray bolt: drops into the tray's 17/64 in hole so the thinner M5 sits centred and can't shift
-  // rough: the tray's thickness isn't modelled; taken as about 1/8 in, so the collar stays shorter than that
-  param collar_h = 2.5 mm "Collar height, less than the tray's thickness"
-  sketch collar_plan on xy(-raise) { collars = repeat(circle(d: 6.5 mm) - circle(d: 5.3 mm), at: mirrored([[tbx, 0.75 in]], across: both)) }
-  collars = extrude(collar_plan, collar_h, down: true)
+  // why: the person had the centring collars under the tray bolts removed, so the bottom is one flat face that prints straight on the bed with no supports; washers under the tray do the centring
 
   // M4 heat-set inserts the two long hold-down screws thread into
   hold_inserts = hole(plate.end, at: mirrored([[hx, hy]], across: y), d: 5.6 mm, depth: 0.45 in)
@@ -38,7 +35,8 @@ part "Hinged base" {
   // Raised inner lip just inside the shell's bottom ledge at each end, standing well above it, like a shed-roof overlap; open at the back so the shell can tip, and at the front, where the door seals on the base
   // why: the person wants water outside always having to climb to get in, and water inside always running down and out
   param lip_h = 0.3 in in 0.15..0.45 in "Inner lip height"
-  let lo = body.wall + body.ledge_w + 0.04 in
+  // why: the person found the shell slopping side to side between the end lips; 0.02 in a side still lets it tip back freely (the tip is about the back hinge, along x) and prints clear
+  let lo = body.wall + body.ledge_w + 0.02 in
   let cx = body.length / 2 - body.wall - 0.2 in
   let cy = -body.depth / 2 + 0.45 in
   sketch lip_plan on plate.end {
@@ -73,8 +71,9 @@ part "Hinged base" {
   let yf = -body.depth / 2 - 0.18 in
   let zf = -0.32 in
   sketch front_knuckle_plan on yz(-body.length / 2 + 0.3 in) {
-    front_knuckle = circle(d: 0.34 in, center: [yf, zf]) + rect(0.3 in, 0.32 in, center: [-body.depth / 2 - 0.05 in, zf])
+    front_knuckle = circle(d: 0.34 in, center: [yf, zf]) + rect(0.3 in, 0.32 in, center: [-body.depth / 2 - 0.05 in, zf]) + rect(0.36 in, raise + zf, center: [-body.depth / 2 - 0.17 in, (zf - raise) / 2])
   }
+  // why: the person wanted the front knuckles as strong as the back ones, so each now runs solid down to the tray like the back knuckles, not hanging off the face
   front_knuckle = extrude(front_knuckle_plan, 1.2 in)
   more_front_knuckles = repeat(front_knuckle, count: 3, by: [(body.length - 0.6 in - 1.2 in) / 2, 0, 0])
   sketch front_pin_plan on yz { front_pin = circle(d: body.pin_d, center: [yf, zf]) }

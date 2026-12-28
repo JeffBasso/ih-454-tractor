@@ -15,7 +15,7 @@ The base, shell, lid and combs print flat as laid out.
 **Check the latches against the catch.** The latch's stem and collar weren't dimensioned on its drawing, so they're estimated: stem about 0.48 in across, collar about 0.6 in across and 0.3 in long, its pin-side face about 0.94 in from the pin.  
 When the latches arrive, measure them. The catch's slot is 0.55 in wide for the stem and its cup 0.72 in across for the collar; the collar has to be wider than the slot or it will pull through.  
 The catch's depth out from the door, 0.5 in, sets how far the strap stretches: about 10% as drawn, just enough to keep it from shaking off. Change that one size to suit the real latch before printing the door.  
-Just under the grip, each catch steps in to a 1.2 in head, so there's open room behind the pull tab's two wings for a gloved finger.
+Just under the grip, each catch steps in to a 1.5 in head, so there's open room behind the pull tab's two wings for a gloved finger.
 
 ## What to buy
 
@@ -27,6 +27,8 @@ Just under the grip, each catch steps in to a 1.2 in head, so there's open room 
 | 12 | M4 x 12 button-head hex socket screw, ISO 7380, A2 stainless |
 | 14 | M4 x 8.1 mm brass heat-set insert, for a 5.6 mm hole |
 | 2 | M4 x 90 mm socket head cap screw, stainless |
+| 2 | M3 x 8 button-head hex socket screw, ISO 7380, A2 stainless (tab holder) |
+| 2 | M3 x 4 mm brass heat-set insert, for a 4.0 mm hole (tab holder) |
 | 16 | M5 flat washer, ISO 7089, A2 stainless |
 | 12 | M5 nylon-insert lock nut, DIN 985, A2 stainless |
 | 8 | M5 x 25 button-head hex socket screw, ISO 7380, A2 stainless (2 get 2 mm cut off) |
@@ -66,7 +68,7 @@ STL and STEP files for each are in [`exports/`](exports/); a five-plate Bambu St
 ## Tools
 
 - Soldering iron with a heat-set insert tip
-- Hex keys: 2.5 mm (M4 button heads) and 3 mm (M5 button heads and the long M4 cap screws; a long one for the hold-downs)
+- Hex keys: 2 mm (M3 button heads), 2.5 mm (M4 button heads) and 3 mm (M5 button heads and the long M4 cap screws; a long one for the hold-downs)
 - 8 mm wrench for the M5 lock nuts
 - Hacksaw and file (rods, and 2 mm off two M5 screws)
 - Drill with 17/64 in and 1/4 in bits
@@ -91,7 +93,7 @@ Tighten evenly so the gasket squeezes all round.
 Land the main feed on the fuse box, never on a strip terminal.  
 Do this on the bench, before the lid goes on.  
 Also roll an M4 O-ring into the pocket under each front corner of the lid for the hold-down screws.  
-Press the vapour tab holder's two pegs into the holes under the lid's front edge, open end toward the front; a drop of glue in each hole keeps it there for good.
+Heat-press two M3 x 4 mm inserts into the small holes under the lid's front edge. Then fix the vapour tab holder there with two M3 x 8 button-head screws through its ears, open end toward the front. No glue: it unscrews if it ever needs replacing.
 
 ### 3. Bolt the base to the tray
 

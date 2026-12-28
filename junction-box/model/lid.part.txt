@@ -126,10 +126,17 @@ part "Fuse box lid" {
   opening_top = fillet(edges(opening.walls, riser.end), 0.04 in)
   opening_bottom = fillet(edges(opening.walls, plate.start), 0.04 in)
 
-  // Peg holes for the vapour tab holder, which hangs under the lid's front edge behind the box's header, inside the door seal
+  // Holes for two short M3 heat-set inserts that the vapour tab holder screws up into; it hangs under the lid's front edge behind the box's header, inside the door seal
   // why: the first tab slot was cut into the lid's front edge, above the door, where it was open to the outside; the holder now sits inside the box where the shut door's inner lip covers its mouth
-  sketch holder_peg_plan on plate.start { holder_pegs = circle(d: 3.2 mm, center: [0.6 in, body.depth / 2 - body.wall - 0.01 in - 0.4075 in]) + circle(d: 3.2 mm, center: [-0.6 in, body.depth / 2 - body.wall - 0.01 in - 0.4075 in]) }
-  holder_pegs = cut(holder_peg_plan, depth: 4 mm)
+  // why: the lid is only 0.24 in thick, too thin for the 8 mm M4 inserts, so these are M3 x 4 mm inserts in 4.5 mm deep holes, leaving the lid's top solid
+  // The holder's screw centres, behind the header (front is -y)
+  let hold_y = -body.depth / 2 + body.header_d + 0.01 in + 0.4075 in
+  let hold_x = 2 * 0.78 in / 2 + 0.05 in / 2 + 0.06 in + 0.36 in / 2 - 0.03 in
+  // why: a sketch on the lid's underside faces down, so its y runs the other way
+  sketch holder_insert_plan on plate.start { holder_inserts = circle(d: 4.0 mm, center: [hold_x, -hold_y]) + circle(d: 4.0 mm, center: [-hold_x, -hold_y]) }
+  holder_inserts = cut(holder_insert_plan, depth: 4.5 mm)
+  frame holder_ins_right = place(origin: [hold_x, hold_y, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame holder_ins_left = place(origin: [-hold_x, hold_y, 0], z: [0, 0, -1], x: [1, 0, 0])
   frame holder_seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
 
   frame print_bed = place(plate.start, at: [0, 0])

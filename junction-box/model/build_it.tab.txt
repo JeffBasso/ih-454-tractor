@@ -150,7 +150,7 @@
   },
   {
    "title": "Mount the fuse box on the lid",
-   "note": "Seat the fuse box's gasket on the flat middle of the lid's raised riser and feed its wires down through the opening.\nBolt each corner with an M5 × 25 mm button-head screw: washer on top; under the lid, a washer and lock nut, so the bolt ends about flush with the nut.\nTighten evenly so the gasket squeezes all round.\nLand the main feed on the fuse box, never on a strip terminal.\nDo this on the bench, before the lid goes on.\nAlso roll an M4 O-ring into the pocket under each front corner of the lid for the hold-down screws.\nPress the vapour tab holder's two pegs into the holes under the lid's front edge, open end toward the front; a drop of glue in each hole keeps it there for good.",
+   "note": "Seat the fuse box's gasket on the flat middle of the lid's raised riser and feed its wires down through the opening.\nBolt each corner with an M5 × 25 mm button-head screw: washer on top; under the lid, a washer and lock nut, so the bolt ends about flush with the nut.\nTighten evenly so the gasket squeezes all round.\nLand the main feed on the fuse box, never on a strip terminal.\nDo this on the bench, before the lid goes on.\nAlso roll an M4 O-ring into the pocket under each front corner of the lid for the hold-down screws.\nHeat-press two short M3 × 4 mm inserts into the holes under the lid's front edge, flush, with a soldering iron.\nThen hold the vapour tab holder up under them, open end toward the front, and fix it with two M3 × 8 mm button-head screws through its end tabs.",
    "moves": [
     {
      "add": "fusebox",
@@ -187,17 +187,35 @@
      "from": "-y"
     },
     {
-     "add": "tab_holder",
+     "add": [
+      "holder_insert_right",
+      "holder_insert_left"
+     ],
      "on": "lid",
      "from": "-z",
      "by": "press",
-     "with": "hand"
+     "with": "soldering_iron"
+    },
+    {
+     "add": "tab_holder",
+     "on": "lid",
+     "from": "-z"
+    },
+    {
+     "add": [
+      "holder_screw_right",
+      "holder_screw_left"
+     ],
+     "on": "tab_holder",
+     "from": "-z",
+     "by": "screw",
+     "with": "hex_key"
     }
    ]
   },
   {
    "title": "Bolt the base to the tray",
-   "note": "Drill the battery tray with a 17/64 in bit through the base's four holes.\nBolt it down with M5 × 35 mm button-head screws, heads in the counterbores. The short collar under each hole drops into the tray's hole and centres the thinner bolt.\nUnder the tray: an 8.5 mm printed sleeve, then a washer and lock nut, so the bolt ends about flush with the nut.\nThe collars and sleeves assume a tray about 1/8 in thick; if yours is thicker, sand the collar shorter than the tray and print shorter sleeves.\nKeep the centre drain hole clear of the tray so water can run out.",
+   "note": "Drill the battery tray with a 17/64 in bit through the base's four holes.\nBolt it down with M5 × 35 mm button-head screws, heads in the counterbores. The base's bottom is flat; a washer under each head and under the tray keeps the M5 centred in the 17/64 in hole.\nUnder the tray: an 8.5 mm printed sleeve, then a washer and lock nut, so the bolt ends about flush with the nut.\nThe sleeves assume a tray about 1/8 in thick; if yours is thicker, print shorter sleeves.\nKeep the centre drain hole clear of the tray so water can run out.",
    "moves": [
     {
      "add": "tray_bolts",

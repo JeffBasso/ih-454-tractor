@@ -1,0 +1,18 @@
+partdown 3
+part "M3 button-head screw" {
+  bought
+  param length = 8 mm in 6..20 mm "Length"
+  // why: the person wants one screw style across the enclosure: stainless button-head hex socket (ISO 7380), so a few hex keys do everything
+  designation "M3 x 8 button-head hex socket screw, ISO 7380, A2 stainless"
+  material "304 stainless"
+  color "#b9bcc0"
+  // Holds the vapour tab holder up under the lid: up through the holder's end tab into a short M3 heat-set insert. M3 only here, where the lid is too thin for an M4 insert
+  sketch head_plan on xy { head = circle(d: 5.7 mm) }
+  head = extrude(head_plan, 1.65 mm)
+  dome = fillet(edges(head.end, head.sides), 0.99 mm)
+  sketch socket_plan on head.end { socket = polygon([[1.155 mm, 0.000 mm], [0.577 mm, 1.000 mm], [-0.577 mm, 1.000 mm], [-1.155 mm, 0.000 mm], [-0.577 mm, -1.000 mm], [0.577 mm, -1.000 mm]]) }
+  socket = cut(socket_plan, depth: 0.91 mm)
+  sketch shank_plan on xy { shank = circle(d: 3 mm) }
+  shank = extrude(shank_plan, length, down: true)
+  frame head_seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

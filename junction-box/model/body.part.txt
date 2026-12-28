@@ -21,7 +21,9 @@ part "Junction box body" {
   let zh = 0.18 in
   let sx = 2.75 in + strip_gap / 2
   // Back hinge axis, between the enclosure and its base
-  let yb = depth / 2 + 0.2 in
+  // why: the person wanted the base's sloped back edge to sit out past the shell's back wall, so the base runs further back and the back hinge moves back with it
+  param back_ext = 0.15 in in 0..0.3 in "Base past the shell's back wall"
+  let yb = depth / 2 + 0.2 in + back_ext
 
   // Outer block of the box
   sketch block_plan on xy { outline = rect(length, depth, corner: 0.18 in) }
@@ -33,7 +35,9 @@ part "Junction box body" {
 
   // Header across the top front: the door's O-ring cord presses on it, its sides and bottom land on the end walls and the base's front face
   // why: the person wants nothing across the bottom of the opening, so the strips are wide open when the box tips back
-  sketch header_plan on xy(height - 0.18 in) { header = rect(length - 2 * wall, wall, center: [0, -depth / 2 + wall / 2]) }
+  // why: the person found the 0.14 in bar flimsy and expected it to warp; twice as deep front to back it is about eight times stiffer against the door seal's push, and its ends now merge into the front columns
+  param header_d = 0.28 in in 0.14..0.3 in "Front header depth, front to back"
+  sketch header_plan on xy(height - 0.18 in) { header = rect(length - 2 * wall, header_d, center: [0, -depth / 2 + header_d / 2]) }
   header = extrude(header_plan, 0.18 in)
 
   // Narrow ledge along the inside bottom of the back and ends: the shell seats on the base's O-ring cord here
@@ -145,7 +149,7 @@ part "Junction box body" {
 
   // Back hinge knuckles on the enclosure (two, between the base's three): it tips back on these
   sketch back_knuckle_plan on yz(-length / 2 + 1.53 in) {
-    back_knuckle = circle(d: 0.36 in, center: [yb, zh]) + rect(0.4 in, 0.36 in, center: [yb - 0.2 in, zh])
+    back_knuckle = circle(d: 0.36 in, center: [yb, zh]) + rect(0.4 in + back_ext, 0.36 in, center: [yb - (0.4 in + back_ext) / 2, zh])
   }
   back_knuckle = extrude(back_knuckle_plan, (length - 0.6 in - 1.2 in) / 2 - 1.2 in - 0.06 in)
   second_back_knuckle = repeat(back_knuckle, count: 2, by: [(length - 0.6 in - 1.2 in) / 2, 0, 0])

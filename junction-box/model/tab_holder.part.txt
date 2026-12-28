@@ -4,10 +4,11 @@ part "Vapour tab holder" {
   color "#4a4f56"
   made by print(walls: 4, infill: 100)
   or made by print(process: "SLS"), material "PA12"
-  // Holds two 3/4 in square vapour tabs just inside the top of the door opening, behind the box's front header and inside the door seal. It pegs onto the lid's underside, so it lifts off with the lid.
+  use body = part("body.part")
+  // Holds two 3/4 in square vapour tabs just inside the top of the door opening, behind the box's front header and inside the door seal. Two M3 screws hold it up under the lid, so it lifts off with the lid.
   // why: the person wanted the door to close over the slot; its mouth faces the door, level with the door's inner lip, so the shut door blocks it and the tabs stay inside the sealed box (the first slot, in the lid's front edge, sat above the door and was open to the outside)
   // Drawn in the lid's coordinates: z = 0 is the lid's underside, y is toward the back
-  let header_in = -4.3 in / 2 + 0.14 in
+  let header_in = -body.depth / 2 + body.header_d
   let y_front = header_in + 0.01 in
   let cell_w = 0.78 in
   let rib = 0.05 in
@@ -38,14 +39,25 @@ part "Vapour tab holder" {
   sketch grille_plan on xy(slot_bot) { grille = repeat(rect(2 mm, 0.6 in, corner: 1 mm), at: grid(center: [cx, y_front + slot_deep / 2], count: [5, 1], step: [3.6 mm, 1 mm])) + repeat(rect(2 mm, 0.6 in, corner: 1 mm), at: grid(center: [-cx, y_front + slot_deep / 2], count: [5, 1], step: [3.6 mm, 1 mm])) }
   grille = cut(grille_plan, depth: floor_t + 0.1 mm)
 
-  // Two pegs press into holes in the lid's underside
-  sketch peg_plan on xy { pegs = circle(d: 3 mm, center: [0.6 in, y_front + deep / 2]) + circle(d: 3 mm, center: [-0.6 in, y_front + deep / 2]) }
-  pegs = extrude(peg_plan, 3.5 mm)
-  peg_tips = chamfer(edges(pegs.end, pegs.sides), 0.4 mm)
+  // Screw tab on each end, outside the pockets: an M3 button-head screw goes up through each into a short heat-set insert in the lid
+  // why: the person found two press-in pegs would need glue and could shake loose hanging upside down; screws hold it for good and still come out
+  let ear_w = 0.36 in
+  let ear_t = 6 mm
+  let ear_x = w / 2 + ear_w / 2 - 0.03 in
+  sketch ear_plan on xy(-ear_t) { ears = rect(ear_w + 0.06 in, deep, center: [ear_x, y_front + deep / 2], corner: 0.06 in) + rect(ear_w + 0.06 in, deep, center: [-ear_x, y_front + deep / 2], corner: 0.06 in) }
+  ears = extrude(ear_plan, ear_t)
+  ear_soft = fillet(edges(ears.start, ears.sides), 0.03 in)
+  // why: the head sits 2 mm down in a counterbore, so 4 mm of plastic is clamped and an M3 x 8 screw takes 4 mm of thread in the insert
+  sketch screw_clear_plan on xy { screw_clear = circle(d: 3.4 mm, center: [ear_x, y_front + deep / 2]) + circle(d: 3.4 mm, center: [-ear_x, y_front + deep / 2]) }
+  screw_clear = cut(screw_clear_plan, depth: ear_t)
+  sketch screw_head_plan on xy(-ear_t + 2 mm) { screw_heads = circle(d: 6.4 mm, center: [ear_x, y_front + deep / 2]) + circle(d: 6.4 mm, center: [-ear_x, y_front + deep / 2]) }
+  screw_heads = cut(screw_head_plan, depth: 2 mm)
 
   // why: printed grille-down, so the grille needs no support and each cell's roof is a short 0.78 in bridge
   frame print_bed = place(block.start, at: [0, 0])
   frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
   frame tab_a = place(origin: [-cx, y_front + 0.01 in + 0.375 in, slot_bot], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw_right = place(origin: [ear_x, y_front + deep / 2, -ear_t + 2 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame screw_left = place(origin: [-ear_x, y_front + deep / 2, -ear_t + 2 mm], z: [0, 0, -1], x: [1, 0, 0])
   frame tab_b = place(origin: [cx, y_front + 0.01 in + 0.375 in, slot_bot], z: [0, 0, 1], x: [1, 0, 0])
 }
