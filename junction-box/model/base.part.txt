@@ -20,7 +20,8 @@ part "Hinged base" {
   plate = extrude(plate_plan, raise)
   // why: the outer top edges slope down and out so water sheds away from the joint
   // The front edge stays square: the door's bottom seal presses on the base's front face there
-  shed = chamfer(edges(plate.end, plate.back + plate.left + plate.right), 0.1 in)
+  // why: this sketch is seen from below, so its "front" is the box's back; the slope now lands behind the shell and the front stays square under the door
+  shed = chamfer(edges(plate.end, plate.front + plate.left + plate.right), 0.1 in)
 
   // Four tray bolts, heads sunk flush so the enclosure sits flat over them; reached with the enclosure tipped back
   // why: M5 now, the same bolt as the fuse box and strips, so one size is bought in bulk
