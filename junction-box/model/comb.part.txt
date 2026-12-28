@@ -53,18 +53,23 @@ part "Wire comb" {
   // Drip lip outside the back wall along the bottom: laps down over the sill so water sheds down and off; its top stays at sill level so wires pass over it
   param drip_h = 0.25 in "Drip lip drop below the sill"
   // why: the top slopes down and out so water runs off, and its outer edge is rounded for the wires lying over it; drawn sloped, not bevelled after, so the finger rounds meet it cleanly
-  sketch drip_plan on xz { drip = polygon([[0, -drip_h], [0.08 in, -drip_h], [0.08 in, -0.05 in], [0.03 in, 0], [0, 0]]) }
+  sketch drip_plan on xz { drip = polygon([[0, -drip_h], [0.06 in, -drip_h], [0.06 in, 0.01 in], [0, 0.01 in]]) }
   drip = extrude(drip_plan, width + 2 * lap, both: true)
   // why: the finger edges press on the wires, so they're softened against chafing
   soft_fingers = fillet(edges(plate.start + plate.end, plate.sides), 0.015 in)
   // why: the person wants no square corners on the outside: the flanges' and drip lip's outer edges are rounded to match
-  flange_soft = fillet(edges(out_flanges.end, out_flanges.sides) + edges(drip.start + drip.end, drip.sides), 0.02 in)
+  flange_soft = fillet(edges(out_flanges.end, out_flanges.sides), 0.02 in)
+  // why: the person wanted the drip lip to match the flange above it: flush with its face, joined to it with no line between, its bottom edge rounded on the outer face like the flange's edges, and square against the wall
+  sketch drip_inner_plan on xz { drip_inner = rect(0.03 in, 0.03 in, center: [0.015 in, -drip_h + 0.015 in]) }
+  drip_inner = extrude(drip_inner_plan, width + 2 * lap, both: true)
+  sketch drip_outer_plan on xz { drip_outer = rect(0.02 in, 0.02 in, center: [0.06 in - 0.01 in, -drip_h + 0.01 in]) - circle(d: 0.04 in, center: [0.06 in - 0.02 in, -drip_h + 0.02 in]) }
+  drip_outer = cut(drip_outer_plan, depth: width + 2 * lap, both: true)
   // why: the person wanted the back frame to match the end walls: outside corners rounded 0.1 in, top of each flange and bottom of the drip lip, while the inside corners stay square
   let fy = width / 2 + lap
   sketch frame_round_plan on yz {
     frame_rounds = rect(0.1 in, 0.1 in, center: [fy - 0.05 in, tall - 0.05 in]) - circle(d: 0.2 in, center: [fy - 0.1 in, tall - 0.1 in]) + rect(0.1 in, 0.1 in, center: [-fy + 0.05 in, tall - 0.05 in]) - circle(d: 0.2 in, center: [-fy + 0.1 in, tall - 0.1 in]) + rect(0.1 in, 0.1 in, center: [fy - 0.05 in, -drip_h + 0.05 in]) - circle(d: 0.2 in, center: [fy - 0.1 in, -drip_h + 0.1 in]) + rect(0.1 in, 0.1 in, center: [-fy + 0.05 in, -drip_h + 0.05 in]) - circle(d: 0.2 in, center: [-fy + 0.1 in, -drip_h + 0.1 in])
   }
-  frame_rounds = cut(frame_round_plan, depth: 0.1 in, both: true)
+  frame_rounds = cut(frame_round_plan, depth: 0.2 in, both: true)
 
   // Bar inside the wall with two ears that sit on the box's pillars
   sketch bar_plan on xy(tall - 0.25 in) { bar = rect(0.56 in, width + 1.1 in, center: [-0.42 in, 0], corner: 0.06 in) }
