@@ -22,7 +22,8 @@ part "Junction box body" {
   let sx = 2.75 in + strip_gap / 2
   // Back hinge axis, between the enclosure and its base
   // why: the person wanted the base's sloped back edge to sit out past the shell's back wall, so the base runs further back and the back hinge moves back with it
-  param back_ext = 0.15 in in 0..0.3 in "Base past the shell's back wall"
+  // why: the slope eats 0.1 in of it, so 0.25 in leaves the same flat ledge behind the wall as at the ends
+  param back_ext = 0.25 in in 0..0.4 in "Base past the shell's back wall"
   let yb = depth / 2 + 0.2 in + back_ext
 
   // Outer block of the box
@@ -76,6 +77,17 @@ part "Junction box body" {
   // why: wires bend over and under the rail, so its long edges are rounded to keep vibration from chafing the insulation
   rail_round = fillet(edges(rail.side(top) + rail.side(bottom), rail.start + rail.end), 0.08 in)
   let strip_z = rail_bottom + rail_h / 2
+  // Two stiffening ribs along the back of the rail, one at its top edge and one at its bottom, so it acts as a channel and doesn't twist when the terminal screws are torqued
+  // why: the person asked for a T-bar behind the rail; the strip screws, washers and nuts all pass through the rail's middle, so two ribs above and below them instead of one down the centre; their undersides slope at 45° so they print without supports
+  param rib_d = 0.25 in in 0.15..0.4 in "Rail rib depth behind the rail"
+  let rib_t = 0.12 in
+  let ry = -rail_y + rail_t - 0.01 in
+  let rtop = rail_bottom + rail_h
+  sketch rail_rib_plan on yz {
+    rail_ribs = polygon([[ry, rtop - 0.08 in], [ry + rib_d, rtop - 0.08 in], [ry + rib_d, rtop - 0.08 in - rib_t], [ry, rtop - 0.08 in - rib_t - rib_d]]) + polygon([[ry, rail_bottom + 0.08 in], [ry + rib_d, rail_bottom + 0.08 in + rib_d], [ry + rib_d, rail_bottom + 0.08 in + rib_d + rib_t], [ry, rail_bottom + 0.08 in + rib_d + rib_t]])
+  }
+  rail_ribs = extrude(rail_rib_plan, (length - wall - 2 in) / 2, both: true)
+  rib_soft = fillet(edges(rail_ribs.start + rail_ribs.end, rail_ribs.sides), 0.03 in)
   // Inner strip fixings bolt straight through the rail to a lock nut behind it
   // why: the person wants one M5 x 35 bolt everywhere a joint is bolted through, in place of inserts
   sketch insert_plan on xz(rail_y) {
