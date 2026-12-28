@@ -58,30 +58,20 @@ part "Side wire comb" {
   param face_lap = 0.51 in "Outer flange reach in front of the comb, so it is as wide as the keeper cover opposite"
   // why: the person wanted the top of the frame cleaned up to match the bottom: a bar along the top joins this flange to the keeper's cover, over the comb's solid top band, just above the top finger gap
   let top_bar_bot = z5 + w14 / 2 + 0.02 in
+  // why: the drip lip is now part of this flange's face, so the outer corner's round and the edge round run on round it the same at the bottom as at the top
+  param drip_h = 0.25 in "Drip lip drop below the sill"
   // why: the person wanted only the frame's outside corners rounded; where this flange's top bar meets the keeper's cover, and where its bottom sits on the drip lip, its corners are square so the pieces close up with no notch
-  sketch out_flange_plan on yz { out_flange = rect(face_lap + spine - 0.03 in, tall - 0.12 in, center: [-width / 2 + (spine - 0.03 in - face_lap) / 2, 0.12 in + (tall - 0.12 in) / 2], corner: 0.1 in) + rect(width - spine + 0.03 in + 0.15 in, tall - top_bar_bot, center: [(spine - 0.03 in - 0.15 in) / 2 - 0.005 in, (top_bar_bot + tall) / 2]) + rect(face_lap + spine - 0.03 in, 0.1 in, center: [-width / 2 + (spine - 0.03 in - face_lap) / 2, 0.17 in]) }
+  sketch out_flange_plan on yz { out_flange = rect(face_lap + spine - 0.03 in, tall + drip_h, center: [-width / 2 + (spine - 0.03 in - face_lap) / 2, (tall - drip_h) / 2], corner: 0.1 in) + rect((width + 0.03 in) / 2 + width / 2 + face_lap - 0.1 in, drip_h + 0.13 in, center: [((width + 0.03 in) / 2 - width / 2 - face_lap + 0.1 in) / 2, (0.13 in - drip_h) / 2]) + rect(width - spine + 0.03 in + 0.15 in, tall - top_bar_bot, center: [(spine - 0.03 in - 0.15 in) / 2 - 0.005 in, (top_bar_bot + tall) / 2]) + rect(face_lap + spine - 0.03 in, 0.1 in, center: [-width / 2 + (spine - 0.03 in - face_lap) / 2, 0.17 in]) }
   out_flange = extrude(out_flange_plan, 0.06 in)
   // Drip lip outside the wall along the bottom: laps down over the outside of the sill so water sheds down and off instead of running in
   // why: the person asked for the bottom to clamp over like the vertical flanges, so water always sheds down and off
-  param drip_h = 0.25 in "Drip lip drop below the sill"
   // why: stops 0.01 in short of the keeper strip so the two printed lips do not rub
   // why: the top slopes down and out so water runs off, drawn sloped rather than bevelled after, so the finger rounds meet it cleanly
   // why: runs the full width of the flange above it, so the bottom of the frame is one even bar with the keeper's
-  sketch drip_plan on xz((face_lap - 0.015 in) / 2) { drip = polygon([[0, -drip_h], [0.06 in, -drip_h], [0.06 in, 0.13 in], [0, 0.13 in]]) }
-  drip = extrude(drip_plan, width + face_lap + 0.015 in, both: true)
   // why: wires slide along these finger edges, so they're softened against chafing
   soft_fingers = fillet(edges(plate.start + plate.end, plate.sides), 0.015 in)
   // why: the person wants no square corners on the outside: the flange's and drip lip's outer edges are rounded to match
   flange_soft = fillet(edges(out_flange.end, out_flange.sides), 0.02 in)
-  // why: the person wanted the drip lip to match the flange above it: flush with its face, joined to it with no line between, its bottom edge rounded on the outer face like the flange's edges, and square against the wall
-  sketch drip_inner_plan on xz((face_lap - 0.015 in) / 2) { drip_inner = rect(0.03 in, 0.03 in, center: [0.015 in, -drip_h + 0.015 in]) }
-  drip_inner = extrude(drip_inner_plan, width + face_lap + 0.015 in, both: true)
-  sketch drip_outer_plan on xz((face_lap - 0.015 in) / 2) { drip_outer = rect(0.02 in, 0.02 in, center: [0.06 in - 0.01 in, -drip_h + 0.01 in]) - circle(d: 0.04 in, center: [0.06 in - 0.02 in, -drip_h + 0.02 in]) }
-  drip_outer = cut(drip_outer_plan, depth: width + face_lap + 0.015 in, both: true)
-  // why: the person wanted the frame's bottom outside corner rounded like its top, 0.1 in
-  let dy = -width / 2 - face_lap
-  sketch drip_round_plan on yz { drip_round = rect(0.1 in, 0.1 in, center: [dy + 0.05 in, -drip_h + 0.05 in]) - circle(d: 0.2 in, center: [dy + 0.1 in, -drip_h + 0.1 in]) }
-  drip_round = cut(drip_round_plan, depth: 0.2 in, both: true)
 
   // Bar inside the wall with one ear that sits on the front pillar
   sketch bar_plan on xy(tall - 0.25 in) { bar = rect(0.56 in, width / 2 + 0.45 in, center: [-0.42 in, -width / 4 - 0.225 in], corner: 0.06 in) }
