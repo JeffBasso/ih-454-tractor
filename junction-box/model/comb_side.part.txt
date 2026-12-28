@@ -58,8 +58,8 @@ part "Side wire comb" {
   param face_lap = 0.51 in "Outer flange reach in front of the comb, so it is as wide as the keeper cover opposite"
   // why: the person wanted the top of the frame cleaned up to match the bottom: a bar along the top joins this flange to the keeper's cover, over the comb's solid top band, just above the top finger gap
   let top_bar_bot = z5 + w14 / 2 + 0.02 in
-  // why: the person wanted only the frame's outside corners rounded; where this flange's top bar meets the keeper's cover, its corners are square so the pieces close up with no notch
-  sketch out_flange_plan on yz { out_flange = rect(face_lap + spine - 0.03 in, tall - 0.12 in, center: [-width / 2 + (spine - 0.03 in - face_lap) / 2, 0.12 in + (tall - 0.12 in) / 2], corner: 0.1 in) + rect(width - spine + 0.03 in + 0.15 in, tall - top_bar_bot, center: [(spine - 0.03 in - 0.15 in) / 2 - 0.005 in, (top_bar_bot + tall) / 2]) }
+  // why: the person wanted only the frame's outside corners rounded; where this flange's top bar meets the keeper's cover, and where its bottom sits on the drip lip, its corners are square so the pieces close up with no notch
+  sketch out_flange_plan on yz { out_flange = rect(face_lap + spine - 0.03 in, tall - 0.12 in, center: [-width / 2 + (spine - 0.03 in - face_lap) / 2, 0.12 in + (tall - 0.12 in) / 2], corner: 0.1 in) + rect(width - spine + 0.03 in + 0.15 in, tall - top_bar_bot, center: [(spine - 0.03 in - 0.15 in) / 2 - 0.005 in, (top_bar_bot + tall) / 2]) + rect(face_lap + spine - 0.03 in, 0.1 in, center: [-width / 2 + (spine - 0.03 in - face_lap) / 2, 0.17 in]) }
   out_flange = extrude(out_flange_plan, 0.06 in)
   // Drip lip outside the wall along the bottom: laps down over the outside of the sill so water sheds down and off instead of running in
   // why: the person asked for the bottom to clamp over like the vertical flanges, so water always sheds down and off

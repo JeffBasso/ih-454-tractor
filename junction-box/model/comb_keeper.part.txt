@@ -42,8 +42,8 @@ part "Side comb keeper" {
   // Cover plate outside the wall: spans the whole keeper and runs back to where the box's corner starts to round, so it reads as one clean cover instead of a small strip
   // why: the person asked for the keeper to cover the whole rounded section, not show as a small bump
   // why: it starts just above the drip lips so it doesn't sit on them, and stops 0.02 in short of the corner's round
-  // why: the person wanted only the frame's outside corners rounded; its top corner that meets the comb side's top bar is square
-  sketch out_flange_plan on yz { out_flange = rect(cover_back + (gap - 0.03 in) / 2, tall - 0.12 in, center: [(cover_back - (gap - 0.03 in) / 2) / 2, 0.12 in + (tall - 0.12 in) / 2], corner: 0.1 in) + rect(0.12 in, 0.12 in, center: [-(gap - 0.03 in) / 2 + 0.06 in, tall - 0.06 in]) }
+  // why: the person wanted only the frame's outside corners rounded; its top corner that meets the comb side's top bar, and its bottom corners on the drip lip, are square
+  sketch out_flange_plan on yz { out_flange = rect(cover_back + (gap - 0.03 in) / 2, tall - 0.12 in, center: [(cover_back - (gap - 0.03 in) / 2) / 2, 0.12 in + (tall - 0.12 in) / 2], corner: 0.1 in) + rect(0.12 in, 0.12 in, center: [-(gap - 0.03 in) / 2 + 0.06 in, tall - 0.06 in]) + rect(cover_back + (gap - 0.03 in) / 2, 0.1 in, center: [(cover_back - (gap - 0.03 in) / 2) / 2, 0.17 in]) }
   out_flange = extrude(out_flange_plan, 0.06 in)
   // why: the person found square 90° corners on the keeper; its flange, drip lip and strip edges are rounded like the combs beside it
   keeper_soft = fillet(edges(out_flange.end, out_flange.sides) + edges(drip.start + drip.end, drip.sides), 0.02 in)
