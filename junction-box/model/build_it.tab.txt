@@ -107,7 +107,7 @@
   },
   {
    "title": "Check the latches against the catch",
-   "note": "The latch's stem and collar weren't dimensioned on its drawing, so they're estimated: stem about 0.48 in across, collar about 0.6 in across and 0.3 in long, its pin-side face about 0.94 in from the pin.\nWhen the latches arrive, measure them. The catch's slot is {door.slot_w as length} wide for the stem and its cup {door.cup_d as length} across for the collar; the collar has to be wider than the slot or it will pull through.\nThe catch's depth out from the door, {door.catch_t as length}, sets how far the strap stretches: about 10% as drawn, just enough to keep it from shaking off. Change that one size to suit the real latch before printing the door.\nJust under the grip, each catch steps in to a {door.head_w as length} head, so there's open room behind the pull tab's two wings for a gloved finger."
+   "note": "The catch is sized from the real latch: a square stem 9.96 x 9.8 mm, a square collar 16 mm wide by 15.3 mm tall, its pin-side face 25.79 mm from the pin when relaxed, and 7.67 mm long.\nThe catch's slot is {door.slot_w as length} wide for the stem and its square seat {door.cup_w as length} wide for the collar; the collar has to be wider than the slot or it will pull through.\nThe catch's depth out from the door, {door.catch_t as length}, sets how far the strap stretches: about 10% as drawn, just enough to keep it from shaking off. If your latch measures differently, change that one size before printing the door.\nJust under the grip, each catch steps in to a {door.head_w as length} head, so there's open room behind the pull tab's two wings for a gloved finger."
   }
  ],
  "steps": [

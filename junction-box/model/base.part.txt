@@ -61,8 +61,9 @@ part "Hinged base" {
   let gi = 0.28 in
   // why: 4 mm wide by 2.4 mm deep for the 1/8 in (3.2 mm) cord, about 25% squeeze with room for the cord to spread; at 3.2 mm wide it was overfilled
   let gw = 4 mm
+  // why: the person saw the cord would need cutting at sharp corners; the groove turns its corners on an 8 mm radius (about 2.5 times the 3.14 mm cord) so one piece runs all the way round
   sketch cord_plan on plate.end {
-    cord = rect(body.length - gi + gw, body.depth - gi + gw) - rect(body.length - gi - gw, body.depth - gi - gw) - rect(body.length - 2 * body.wall - 0.8 in, 0.3 in, center: [0, -body.depth / 2 + 0.18 in])
+    cord = rect(body.length - gi + gw, body.depth - gi + gw, corner: 8 mm + gw / 2) - rect(body.length - gi - gw, body.depth - gi - gw, corner: 8 mm - gw / 2) - rect(body.length - 2 * body.wall - 0.8 in, 0.3 in, center: [0, -body.depth / 2 + 0.18 in])
   }
   cord_groove = cut(cord_plan, depth: 2.4 mm)
 

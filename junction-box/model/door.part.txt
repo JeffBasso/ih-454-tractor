@@ -75,26 +75,29 @@ part "Front door" {
   // why: rounded where the knuckles meet the door so the hinge corner doesn't start a crack
 
 
-  // Latch catches: one solid block per draw latch on the door's top edge. The latch's round stem drops down its slot, and the collar on the stem nests in a shallow round cup on the outer face, so the strap's pull holds it in and it can't shake off
+  // Latch catches: one solid block per draw latch on the door's top edge. The latch's square stem drops down its slot, and the square collar on the stem nests in a shallow square seat on the outer face, so the strap's pull holds it in and it can't shake off
   // why: the person pointed out that on these latches the collar behind the grip does the holding; the grip is only a pull tab, and here it stands free beyond the catch
   // why: cx matches the lid's latch position (lid.part lx)
   let cx = 4.3 in
   let cw = 2 in
   // rough: the latch's stem is scaled from its drawing at about 0.48 in, the collar at about 0.6 in; check the real latch
   // why: clear of the stem even if it's 1/16 in bigger than the guess
-  param slot_w = 0.55 in in 0.45..0.65 in "Slot width for the latch's stem"
-  param cup_d = 0.72 in in 0.6..0.85 in "Cup diameter for the latch's collar"
+  // why: measured on the real latch: its stem is square, 9.96 x 9.8 mm, and its collar is square too, 16 mm wide by 15.3 mm tall, 25.79 mm from the pin when relaxed
+  // why: the stem is square, so the slot's bottom is flat with small corners instead of a full round
+  param slot_w = 10.9 mm in 0.38..0.65 in "Slot width for the latch's stem"
+  param cup_w = 16.8 mm in 16.2..18 mm "Seat width for the latch's square collar"
+  param cup_h = 16 mm in 15.5..17 mm "Seat height for the latch's square collar"
   param cup_depth = 0.08 in in 0.04..0.15 in "Cup depth"
   let c_bot = body.height - 0.15 in
   // why: the one size to change once the real latch is in hand: it sets how far the collar sits from the strap's pin, so how hard the strap pulls
-  param catch_t = 0.5 in in 0.35..0.7 in "Catch depth out from the door (sets the strap's stretch)"
+  param catch_t = 0.575 in in 0.35..0.7 in "Catch depth out from the door (sets the strap's stretch)"
   // Collar's centre line, level with the strap's pin
   let g_z = body.height + 0.61 in
   let c_top = body.height + 1.1 in
   let slot_bot = g_z - slot_w / 2
   let px = slot_w / 2 + (cw - slot_w) / 4
   sketch catch_plan on xz(-yf) {
-    catches = repeat(rect(cw, c_top - c_bot, center: [0, (c_bot + c_top) / 2], corner: 0.06 in) - rect(slot_w, c_top - slot_bot + 0.2 in, center: [0, (slot_bot + c_top + 0.2 in) / 2], corner: slot_w / 2), at: [[cx, 0], [-cx, 0]])
+    catches = repeat(rect(cw, c_top - c_bot, center: [0, (c_bot + c_top) / 2], corner: 0.06 in) - rect(slot_w, c_top - slot_bot + 0.2 in, center: [0, (slot_bot + c_top + 0.2 in) / 2], corner: 1.5 mm), at: [[cx, 0], [-cx, 0]])
   }
   catches = extrude(catch_plan, catch_t)
   // Backing behind each prong, over the lid's top: deepens the prongs against the strap's pull
@@ -125,9 +128,9 @@ part "Front door" {
   // Every edge the strap or T-handle can touch is rounded, the same on both cheeks of both catches, so nothing chafes the rubber
   // why: the person wants everything rounded, nothing sharp
   catch_soft = fillet(edges(catches.end, catches.sides), 0.03 in)
-  // Round cup on the outer face that the collar nests in; with the slot above it narrower than the collar, it has to be stretched back out of the cup to lift off
+  // Square seat on the outer face that the collar nests in; with the slot above it narrower than the collar, it has to be stretched back out of the cup to lift off
   // why: the person wants it a little cupped to grab the collar so it can't shake off
-  sketch cup_plan on xz(-(yf - catch_t)) { cups = repeat(circle(d: cup_d), at: [[cx, g_z], [-cx, g_z]]) }
+  sketch cup_plan on xz(-(yf - catch_t)) { cups = repeat(rect(cup_w, cup_h, corner: 1.5 mm), at: [[cx, g_z], [-cx, g_z]]) }
   cups = cut(cup_plan, depth: cup_depth)
   cup_soft = fillet(edges(cups.walls, catches.end), 0.02 in)
   // Finger room: above the root, each catch steps in to a narrower head, so there is open air behind the grip's two wings instead of pockets with thin walls beside them
@@ -144,8 +147,9 @@ part "Front door" {
   backer_soft = fillet(edges(backers.end, backers.sides + shoulders.walls), 0.03 in)
   // why: cut last, after the catches and their backers, which had filled the groove's top run behind each catch; now it runs unbroken all the way round
   // why: the groove was only cut half as deep as meant (1.2 mm); drawn 2.4 mm out in the door and cut back to its inside face, it is the full 2.4 mm
+  // why: corners on an 8 mm radius so one piece of cord bends round them without cutting
   sketch seal_plan on xz(-(yf - 2.4 mm)) {
-    seal = rect(2 * gx + 3.6 mm, gt - gb + 3.6 mm, center: [0, (gb + gt) / 2], corner: 2.3 mm) - rect(2 * gx - 3.6 mm, gt - gb - 3.6 mm, center: [0, (gb + gt) / 2], corner: 0.3 mm)
+    seal = rect(2 * gx + 3.6 mm, gt - gb + 3.6 mm, center: [0, (gb + gt) / 2], corner: 8 mm + 1.8 mm) - rect(2 * gx - 3.6 mm, gt - gb - 3.6 mm, center: [0, (gb + gt) / 2], corner: 8 mm - 1.8 mm)
   }
   seal_groove = cut(seal_plan, depth: 2.4 mm)
 
